@@ -1,3 +1,7 @@
+using MapsterMapper;
+using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
+using System.Reflection;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -8,6 +12,14 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IStoreService, StoreService>();
 
+//add Mapster
+var mappingCong = TypeAdapterConfig.GlobalSettings;
+mappingCong.Scan(Assembly.GetExecutingAssembly());
+
+builder.Services.AddSingleton<IMapper>(new Mapper(mappingCong));
+
+builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+builder.Services.AddFluentValidationAutoValidation();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

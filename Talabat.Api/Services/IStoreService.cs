@@ -8,4 +8,5 @@ public interface IStoreService
 	Store Add(Store store);
 	bool Update(int id, Store store);
 	bool Delete(int id);
+	bool ToggleStatus(int id); 
 }
