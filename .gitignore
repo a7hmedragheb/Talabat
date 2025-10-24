@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+
+# Ignore appsettings files for Talabat.Api
+Talabat.Api/appsettings.json
+Talabat.Api/appsettings.Development.json
