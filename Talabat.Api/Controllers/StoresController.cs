@@ -11,50 +11,59 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpGet("")]
-	public IActionResult GetAll()
+	public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
 	{
-		var stores = _storeService.GetAll();
-		return Ok(stores.Adapt<IEnumerable<StoreResponse>>());
+		var response = await _storeService.GetAllAsync(cancellationToken);
+
+		return Ok(response);
+	}
+
+	[HttpGet("available")]
+	public async Task<IActionResult> GetAvailable(CancellationToken cancellationToken)
+	{
+		var response = await _storeService.GetAvailable(cancellationToken);
+
+		return Ok(response);
 	}
 
 	[HttpGet("{id}")]
-	public IActionResult Get([FromRoute] int id)
+	public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var store = _storeService.GetById(id);
+		var response = await _storeService.GetAsync(id, cancellationToken);
 
-		var response = store.Adapt<StoreResponse>();
-
-		return store is null ? NotFound() : Ok(response);
+		return response is null ? NotFound() : Ok(response);
 	}
 
 	[HttpPost("")]
-	public IActionResult Add([FromBody] StoreRequest request)
+	public async Task<IActionResult> Add([FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
-		var newStore = _storeService.Add(request.Adapt<Store>());
 
-		return CreatedAtAction(nameof(Get), new { id = newStore.Id }, newStore);
+		var newStore = await _storeService.AddAsync(request, cancellationToken);
+
+		return CreatedAtAction(nameof(Get), new { id = newStore!.Id }, newStore);
 	}
 
+
 	[HttpPut("{id}")]
-	public IActionResult Update([FromRoute] int id, [FromBody] StoreRequest request)
+	public async Task<IActionResult> Update([FromRoute] int id, [FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
-		var IsUpdated = _storeService.Update(id, request.Adapt<Store>());
+		var IsUpdated = await _storeService.UpdateAsync(id, request, cancellationToken);
 
 		return IsUpdated ? NoContent() : NotFound();
 	}
 
 	[HttpPut("{id}/toggle-status")]
-	public IActionResult ToggleStatus([FromRoute] int id)
+	public async Task<IActionResult> ToggleStatus([FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var IsUpdated = _storeService.ToggleStatus(id);
+		var IsUpdated = await _storeService.ToggleStatusAsync(id, cancellationToken);
 
 		return IsUpdated ? NoContent() : NotFound();
 	}
 
 	[HttpDelete("{id}")]
-	public IActionResult Delete([FromRoute] int id)
+	public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var IsDeleted = _storeService.Delete(id);
+		var IsDeleted = await _storeService.DeleteAsync(id, cancellationToken);
 
 		return IsDeleted ? NoContent() : NotFound();
 	}

@@ -1,62 +1,99 @@
-﻿
+﻿using Azure.Core;
+
 namespace Talabat.Api.Services;
 
 public class StoreService : IStoreService
 {
-	private static readonly List<Store> _stores = [
-	 new Store { Id = 1, Name = "Store 1",Description = "Description 1", IsActive = true },
-	 new Store { Id = 2, Name = "Store 2",Description = "Description 2", IsActive = true }
-	];
-	public IEnumerable<Store> GetAll()
+	private readonly ApplicationDbContext _context;
+
+	public StoreService(ApplicationDbContext context)
 	{
-		return _stores;
+		_context = context;
 	}
 
-	public Store? GetById(int id)
+	public async Task<IEnumerable<StoreResponse>> GetAllAsync(CancellationToken cancellationToken = default)
 	{
-		return _stores.FirstOrDefault(s => s.Id == id);
+		var stores = await _context.Stores.AsNoTracking().ToListAsync(cancellationToken);
+
+		return stores.Adapt<IEnumerable<StoreResponse>>();
 	}
 
-	public Store Add(Store store)
+	public async Task<IEnumerable<StoreResponse>> GetAvailable(CancellationToken cancellationToken = default)
 	{
-		store.Id = _stores.Count + 1;
-
-		_stores.Add(store);
-		return store;
+		return await _context.Stores
+			.Where(x => x.IsActive)
+			.AsNoTracking()
+			.ProjectToType<StoreResponse>()
+			.ToListAsync(cancellationToken);
 	}
 
-	public bool Update(int id, Store store)
+	public async Task<StoreResponse?> GetAsync(int id, CancellationToken cancellationToken = default)
 	{
-		var currentStore = GetById(id);
+		var store = await _context.Stores.FindAsync(id, cancellationToken);
+		return store?.Adapt<StoreResponse>();
+	}
+
+	public async Task<StoreResponse?> AddAsync(StoreRequest request, CancellationToken cancellationToken = default)
+	{
+		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name, cancellationToken);
+
+		if (isExistingStoreName)
+			return null;
+
+		var store = request.Adapt<Store>();
+
+		await _context.Stores.AddAsync(store, cancellationToken);
+		await _context.SaveChangesAsync(cancellationToken);
+
+		var storeResponse = store.Adapt<StoreResponse>();
+
+		return storeResponse;
+	}
+
+	public async Task<bool> UpdateAsync(int id, StoreRequest request, CancellationToken cancellationToken = default)
+	{
+		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name && x.Id != id, cancellationToken);
+
+		if (isExistingStoreName)
+			return false;
+
+		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
 
 		if (currentStore is null)
 			return false;
 
-		currentStore.Name = store.Name;
-		currentStore.Description = store.Description;
+		currentStore = request.Adapt(currentStore);
+
+		await _context.SaveChangesAsync(cancellationToken);
 
 		return true;
 	}
 
-	public bool Delete(int id) // TODO : Apply Soft Delete
+	public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
 	{
-		var store = GetById(id);
+		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
 
-		if (store is null)
+		if (currentStore is null)
 			return false;
 
-		_stores.Remove(store);
+		currentStore.IsActive = false;
+
+		await _context.SaveChangesAsync(cancellationToken);
+
 		return true;
 	}
 
-	public bool ToggleStatus(int id)
+	public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
 	{
-		var store = GetById(id);
+		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
 
-		if (store is null)
+		if (currentStore is null)
 			return false;
 
-		 store.IsActive = !store.IsActive;
+		currentStore.IsActive = !currentStore.IsActive;
+
+		await _context.SaveChangesAsync(cancellationToken);
+
 		return true;
 	}
 }
