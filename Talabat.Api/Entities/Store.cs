@@ -9,4 +9,6 @@ public class Store
 	public string PhoneNumber { get; set; } = string.Empty;
 	public bool IsActive { get; set; } = true;
 	public string Category { get; set; } = string.Empty;
+
+	public ICollection<Product> Products { get; set; } = [];
 }

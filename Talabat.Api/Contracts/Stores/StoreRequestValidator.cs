@@ -18,7 +18,7 @@ public class StoreRequestValidator : AbstractValidator<StoreRequest>
 		
 		RuleFor(x => x.Category)
 		.NotEmpty()
-			.Length(3, 1000);
+			.Length(3, 100);
 
 		RuleFor(x=>x.PhoneNumber)
 			.NotEmpty()

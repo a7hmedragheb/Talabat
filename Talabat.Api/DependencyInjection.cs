@@ -19,6 +19,7 @@ public static class DependencyInjection
 		services.AddFluentValidationConfig();
 
 		services.AddScoped<IStoreService, StoreService>();
+		services.AddScoped<IProductService, ProductService>();
 		
 		return services;
 	}
