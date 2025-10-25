@@ -1,6 +1,4 @@
-﻿using Talabat.Api.Abstractions.Consts;
-
-namespace Talabat.Api.Contracts;
+﻿namespace Talabat.Api.Contracts;
 
 public class StoreRequestValidator : AbstractValidator<StoreRequest>	
 {
