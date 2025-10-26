@@ -7,6 +7,13 @@ namespace Talabat.Api.Authentication;
 
 public class JwtProvider : IJwtProvider
 {
+	private readonly JwtOptions _options;
+
+	public JwtProvider(IOptions<JwtOptions> options)
+	{
+		_options = options.Value;
+	}
+
 	public (string token, int expiresIn) GenerateToken(ApplicationUser user)
 	{
 		Claim[] claims = [
@@ -17,22 +24,20 @@ public class JwtProvider : IJwtProvider
 			new(JwtRegisteredClaimNames.Jti , Guid.NewGuid().ToString())
 		];
 
-		var symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("eMJ37rfKhkd6AlHIoBasnGDUCo9VYkPm"));
+		var symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.key));
 
 		var signingCredentials = new SigningCredentials(symmetricSecurityKey, SecurityAlgorithms.HmacSha256);
 
-		var expiresIn = 60;
-
-		var expirationDate = DateTime.UtcNow.AddMinutes(expiresIn);
+		var expirationDate = DateTime.UtcNow.AddMinutes(_options.ExpiryMinutes);
 
 		var token = new JwtSecurityToken(
-			issuer: "TalabatApp",
-			audience: "TalabatApp users",
+			issuer: _options.Issuer,
+			audience: _options.Audience,
 			claims: claims,
 			expires: expirationDate,
 			signingCredentials: signingCredentials
 		);
 
-		return (token: new JwtSecurityTokenHandler().WriteToken(token), expiresIn: expiresIn * 60);
+		return (token: new JwtSecurityTokenHandler().WriteToken(token), expiresIn: _options.ExpiryMinutes * 60);
 	}
 }

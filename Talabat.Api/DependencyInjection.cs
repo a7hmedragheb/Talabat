@@ -13,7 +13,7 @@ public static class DependencyInjection
 	{
 		services.AddControllers();
 
-		services.AddAuthConfig();
+		services.AddAuthConfig(configuration);
 
 		var connectionString = configuration.GetConnectionString("DefaultConnection")
 			?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -28,7 +28,7 @@ public static class DependencyInjection
 		services.AddScoped<IAuthService, AuthService>();
 		services.AddScoped<IStoreService, StoreService>();
 		services.AddScoped<IProductService, ProductService>();
-		
+
 		return services;
 	}
 
@@ -56,19 +56,26 @@ public static class DependencyInjection
 		return services;
 	}
 
-	private static IServiceCollection AddAuthConfig(this IServiceCollection services)
+	private static IServiceCollection AddAuthConfig(this IServiceCollection services, IConfiguration configuration)
 	{
-		services.AddSingleton<IJwtProvider, JwtProvider>();	
-
 		services.AddIdentity<ApplicationUser, IdentityRole>()
 			.AddEntityFrameworkStores<ApplicationDbContext>();
+
+		services.AddSingleton<IJwtProvider, JwtProvider>();
+
+		services.AddOptions<JwtOptions>()
+			.BindConfiguration(JwtOptions.SectionName)
+			.ValidateDataAnnotations()
+			.ValidateOnStart();
+
+		var jwtSettings = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>();
 
 		services.AddAuthentication(options =>
 		{
 			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
 			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 		})
-		.AddJwtBearer( o=>
+		.AddJwtBearer(o =>
 		{
 			o.SaveToken = true;
 			o.TokenValidationParameters = new TokenValidationParameters
@@ -77,9 +84,9 @@ public static class DependencyInjection
 				ValidateIssuer = true,
 				ValidateAudience = true,
 				ValidateLifetime = true,
-				IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("eMJ37rfKhkd6AlHIoBasnGDUCo9VYkPm")),
-				ValidIssuer = "TalabatApp",
-				ValidAudience = "TalabatApp users"
+				IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings?.key!)),
+				ValidIssuer = jwtSettings?.Issuer,
+				ValidAudience = jwtSettings?.Audience,
 			};
 		});
 
