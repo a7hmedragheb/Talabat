@@ -1,38 +1,45 @@
 ﻿using MapsterMapper;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 using System.Reflection;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace Talabat.Api;
 public static class DependencyInjection
 {
 	public static IServiceCollection AddDependencies(this IServiceCollection services, IConfiguration configuration)
 	{
+		services.AddControllers();
+
+		services.AddAuthConfig();
+
 		var connectionString = configuration.GetConnectionString("DefaultConnection")
 			?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
 		services.AddDbContext<ApplicationDbContext>(options =>
 			options.UseSqlServer(connectionString));
 
-		services.AddControllers();
-		services.AddOpenApiServices();
+		services.AddOpenApiConfig();
 		services.AddMapsterConfig();
 		services.AddFluentValidationConfig();
 
+		services.AddScoped<IAuthService, AuthService>();
 		services.AddScoped<IStoreService, StoreService>();
 		services.AddScoped<IProductService, ProductService>();
 		
 		return services;
 	}
 
-	private static IServiceCollection AddOpenApiServices(this IServiceCollection services)
+	private static IServiceCollection AddOpenApiConfig(this IServiceCollection services)
 	{
 		services.AddOpenApi();
 		return services;
 	}
 
-	public static IServiceCollection AddMapsterConfig(this IServiceCollection services)
+	private static IServiceCollection AddMapsterConfig(this IServiceCollection services)
 	{
-
 		//add Mapster
 		var mappingCong = TypeAdapterConfig.GlobalSettings;
 		mappingCong.Scan(Assembly.GetExecutingAssembly());
@@ -41,10 +48,41 @@ public static class DependencyInjection
 
 		return services;
 	}
-	public static IServiceCollection AddFluentValidationConfig(this IServiceCollection services)
+
+	private static IServiceCollection AddFluentValidationConfig(this IServiceCollection services)
 	{
 		services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 		services.AddFluentValidationAutoValidation();
+		return services;
+	}
+
+	private static IServiceCollection AddAuthConfig(this IServiceCollection services)
+	{
+		services.AddSingleton<IJwtProvider, JwtProvider>();	
+
+		services.AddIdentity<ApplicationUser, IdentityRole>()
+			.AddEntityFrameworkStores<ApplicationDbContext>();
+
+		services.AddAuthentication(options =>
+		{
+			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+		})
+		.AddJwtBearer( o=>
+		{
+			o.SaveToken = true;
+			o.TokenValidationParameters = new TokenValidationParameters
+			{
+				ValidateIssuerSigningKey = true,
+				ValidateIssuer = true,
+				ValidateAudience = true,
+				ValidateLifetime = true,
+				IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("eMJ37rfKhkd6AlHIoBasnGDUCo9VYkPm")),
+				ValidIssuer = "TalabatApp",
+				ValidAudience = "TalabatApp users"
+			};
+		});
+
 		return services;
 	}
 }

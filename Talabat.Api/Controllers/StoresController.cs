@@ -1,7 +1,10 @@
-﻿namespace Talabat.Api.Controllers;
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace Talabat.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class StoresController : ControllerBase
 {
 	private readonly IStoreService _storeService;

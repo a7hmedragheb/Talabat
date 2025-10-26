@@ -1,8 +1,10 @@
-﻿using System.Reflection;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using System.Reflection;
 
 namespace Talabat.Api.Persistence;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) :
+	IdentityDbContext<ApplicationUser>(options)
 {
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
