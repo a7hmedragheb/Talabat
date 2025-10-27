@@ -9,32 +9,48 @@ public class ProductService : IProductService
 		_context = context;
 	}
 
-	public async Task<IEnumerable<ProductResponse>> GetAllAsync(CancellationToken cancellationToken = default)
+	public async Task<Result<IEnumerable<ProductResponse>>> GetAllAsync(int storeId, CancellationToken cancellationToken = default)
 	{
-		return await _context.Products
-			.Where(x => x.IsActive)
+		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
+
+		if (!storeIsExists)
+			return Result.Failure<IEnumerable<ProductResponse>>(StoreErrors.StoreNotFound);
+
+		var response = await _context.Products
+			.Where(x => x.StoreId == storeId && x.IsActive)
 			.AsNoTracking()
 			.ProjectToType<ProductResponse>()
 			.ToListAsync(cancellationToken);
-	}
-	public async Task<ProductResponse?> GetAsync(int id, CancellationToken cancellationToken = default)
-	{
-		var store = await _context.Products.FindAsync(id, cancellationToken);
 
-		return store?.Adapt<ProductResponse>();
+		return Result.Success<IEnumerable<ProductResponse>>(response);
 	}
 
-	public async Task<ProductResponse?> AddAsync(int storeId, ProductRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result<ProductResponse>> GetAsync(int storeId, int id, CancellationToken cancellationToken = default)
 	{
-		var storeIsExists = await _context.Stores.AnyAsync(x => x.Id == storeId, cancellationToken);
+		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
 
 		if (!storeIsExists)
-			return null;
+			return Result.Failure<ProductResponse>(StoreErrors.StoreNotFound);
+
+		var product = await _context.Products.FindAsync(id, cancellationToken);
+
+		return product is not null
+			? Result.Success(product.Adapt<ProductResponse>())
+			: Result.Failure<ProductResponse>(ProductErrors.ProductNotFound);
+	}
+
+	public async Task<Result<ProductResponse>> AddAsync(int storeId, ProductRequest request, CancellationToken cancellationToken = default)
+	{
+		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
+
+		if (!storeIsExists)
+			return Result.Failure<ProductResponse>(StoreErrors.StoreNotFound);
+
 
 		var isExistingProductName = await _context.Products.AnyAsync(x => x.Name == request.Name && x.StoreId == storeId, cancellationToken);
 
 		if (isExistingProductName)
-			return null;
+			return Result.Failure<ProductResponse>(ProductErrors.DuplicatedProductName);
 
 		var product = request.Adapt<Product>();
 		product.StoreId = storeId;
@@ -42,60 +58,83 @@ public class ProductService : IProductService
 		await _context.Products.AddAsync(product, cancellationToken);
 		await _context.SaveChangesAsync(cancellationToken);
 
-		var productResponse = product.Adapt<ProductResponse>();
+		var response = product.Adapt<ProductResponse>();
 
-		return productResponse;
+		return Result.Success(response);
 	}
 
-	public async Task<bool> UpdateAsync(int storeId, int id, ProductRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result> UpdateAsync(int storeId, int id, ProductRequest request, CancellationToken cancellationToken = default)
 	{
-		var productIsExists = await _context.Products
+		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
+
+		if (!storeIsExists)
+			return Result.Failure<ProductResponse>(StoreErrors.StoreNotFound);
+
+
+		var productNameIsExists = await _context.Products
 			.AnyAsync(x => x.StoreId == storeId
 				&& x.Id != id
 				&& x.Name == request.Name,
 				cancellationToken
 			);
 
-		if (productIsExists)
-			return false;
+		if (productNameIsExists)
+			return Result.Failure<ProductResponse>(ProductErrors.DuplicatedProductName);
+
 
 		var product = await _context.Products.SingleOrDefaultAsync(x => x.Id == id && x.StoreId == storeId, cancellationToken);
 
 		if (product is null)
-			return false;
+			return Result.Failure(ProductErrors.ProductNotFound);
+
 
 		product = request.Adapt(product);
 
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return true;
+		return Result.Success();
 	}
 
-	public async Task<bool> DeleteAsync(int storeId, int id, CancellationToken cancellationToken = default)
+	public async Task<Result> DeleteAsync(int storeId, int id, CancellationToken cancellationToken = default)
 	{
+		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
+
+		if (!storeIsExists)
+			return Result.Failure<ProductResponse>(StoreErrors.StoreNotFound);
+
 		var product = await _context.Products.SingleOrDefaultAsync(x => x.Id == id && x.StoreId == storeId, cancellationToken);
 
 		if (product is null)
-			return false;
+			return Result.Failure(ProductErrors.ProductNotFound);
 
-		product.IsActive = !false;
+		product.IsActive = false;
 
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return true;
+		return Result.Success();
 	}
 
-	public async Task<bool> ToggleStatusAsync(int storeId, int id, CancellationToken cancellationToken = default)
+	public async Task<Result> ToggleStatusAsync(int storeId, int id, CancellationToken cancellationToken = default)
 	{
+		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
+
+		if (!storeIsExists)
+			return Result.Failure<ProductResponse>(StoreErrors.StoreNotFound);
+
 		var product = await _context.Products.SingleOrDefaultAsync(x => x.Id == id && x.StoreId == storeId, cancellationToken);
 
 		if (product is null)
-			return false;
+			return Result.Failure(ProductErrors.ProductNotFound);
 
 		product.IsActive = !product.IsActive;
 
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return true;
+		return Result.Success();
+	}
+
+	private async Task<bool> ValidateStoreExistsAsync(int storeId, CancellationToken cancellationToken)
+	{
+		return await _context.Stores.AnyAsync(x => x.Id == storeId, cancellationToken);
 	}
 }

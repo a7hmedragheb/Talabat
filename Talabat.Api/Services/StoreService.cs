@@ -25,18 +25,21 @@ public class StoreService : IStoreService
 			.ToListAsync(cancellationToken);
 	}
 
-	public async Task<StoreResponse?> GetAsync(int id, CancellationToken cancellationToken = default)
+	public async Task<Result<StoreResponse>> GetAsync(int id, CancellationToken cancellationToken = default)
 	{
 		var store = await _context.Stores.FindAsync(id, cancellationToken);
-		return store?.Adapt<StoreResponse>();
+
+		return store is not null
+			? Result.Success(store.Adapt<StoreResponse>())
+			: Result.Failure<StoreResponse>(StoreErrors.StoreNotFound);
 	}
 
-	public async Task<StoreResponse?> AddAsync(StoreRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result<StoreResponse>> AddAsync(StoreRequest request, CancellationToken cancellationToken = default)
 	{
 		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name, cancellationToken);
 
 		if (isExistingStoreName)
-			return null;
+			return Result.Failure<StoreResponse>(StoreErrors.DuplicatedStoreName);
 
 		var store = request.Adapt<Store>();
 
@@ -45,53 +48,56 @@ public class StoreService : IStoreService
 
 		var storeResponse = store.Adapt<StoreResponse>();
 
-		return storeResponse;
+		return Result.Success(storeResponse);
 	}
 
-	public async Task<bool> UpdateAsync(int id, StoreRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result> UpdateAsync(int id, StoreRequest request, CancellationToken cancellationToken = default)
 	{
 		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name && x.Id != id, cancellationToken);
 
 		if (isExistingStoreName)
-			return false;
+			return Result.Failure<StoreResponse>(StoreErrors.DuplicatedStoreName);
 
 		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
 
 		if (currentStore is null)
-			return false;
+			return Result.Failure(StoreErrors.StoreNotFound);
+
 
 		currentStore = request.Adapt(currentStore);
 
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return true;
+		return Result.Success();
 	}
 
-	public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+	public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken = default)
 	{
 		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
 
 		if (currentStore is null)
-			return false;
+			return Result.Failure(StoreErrors.StoreNotFound);
+
 
 		currentStore.IsActive = false;
 
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return true;
+		return Result.Success();
 	}
 
-	public async Task<bool> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
+	public async Task<Result> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
 	{
 		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
 
 		if (currentStore is null)
-			return false;
+			return Result.Failure(StoreErrors.StoreNotFound);
+
 
 		currentStore.IsActive = !currentStore.IsActive;
 
 		await _context.SaveChangesAsync(cancellationToken);
 
-		return true;
+		return Result.Success();
 	}
 }
