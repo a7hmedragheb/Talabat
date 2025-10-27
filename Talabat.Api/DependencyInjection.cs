@@ -13,6 +13,15 @@ public static class DependencyInjection
 	{
 		services.AddControllers();
 
+		services.AddCors(options =>
+			  options.AddDefaultPolicy(builder =>
+				   builder
+				   .AllowAnyMethod()
+				   .AllowAnyHeader()
+				   .AllowAnyOrigin()
+			  )
+		);
+
 		services.AddAuthConfig(configuration);
 
 		var connectionString = configuration.GetConnectionString("DefaultConnection")
