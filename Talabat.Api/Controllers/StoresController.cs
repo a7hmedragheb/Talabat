@@ -32,42 +32,51 @@ public class StoresController : ControllerBase
 	[HttpGet("{id}")]
 	public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var response = await _storeService.GetAsync(id, cancellationToken);
+		var result = await _storeService.GetAsync(id, cancellationToken);
 
-		return response is null ? NotFound() : Ok(response);
+		//return response is null ? NotFound() : Ok(response);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpPost("")]
 	public async Task<IActionResult> Add([FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
 
-		var newStore = await _storeService.AddAsync(request, cancellationToken);
+		var result = await _storeService.AddAsync(request, cancellationToken);
 
-		return CreatedAtAction(nameof(Get), new { id = newStore!.Id }, newStore);
+		return result.IsSuccess
+			? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
+			: result.ToProblem();	
 	}
 
 
 	[HttpPut("{id}")]
 	public async Task<IActionResult> Update([FromRoute] int id, [FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
-		var IsUpdated = await _storeService.UpdateAsync(id, request, cancellationToken);
+		var result = await _storeService.UpdateAsync(id, request, cancellationToken);
 
-		return IsUpdated ? NoContent() : NotFound();
+		return result.IsSuccess
+			? NoContent()
+			: result.ToProblem();
 	}
 
 	[HttpPut("{id}/toggle-status")]
 	public async Task<IActionResult> ToggleStatus([FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var IsUpdated = await _storeService.ToggleStatusAsync(id, cancellationToken);
+		var result = await _storeService.ToggleStatusAsync(id, cancellationToken);
 
-		return IsUpdated ? NoContent() : NotFound();
+		return result.IsSuccess
+			? NoContent()
+			: result.ToProblem();
 	}
 
 	[HttpDelete("{id}")]
 	public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var IsDeleted = await _storeService.DeleteAsync(id, cancellationToken);
+		var result = await _storeService.DeleteAsync(id, cancellationToken);
 
-		return IsDeleted ? NoContent() : NotFound();
+		return result.IsSuccess
+			? NoContent()
+			: result.ToProblem();
 	}
 }

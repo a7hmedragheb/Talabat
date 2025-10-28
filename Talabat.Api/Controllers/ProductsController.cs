@@ -12,51 +12,52 @@ public class ProductsController : ControllerBase
 	}
 
 	[HttpGet("")]
-	public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+	public async Task<IActionResult> GetAll([FromRoute] int storeId, CancellationToken cancellationToken)
 	{
-		var response = await _productService.GetAllAsync(cancellationToken);
+		var result = await _productService.GetAllAsync(storeId, cancellationToken);
 
-		return Ok(response);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpGet("{id}")]
-	public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
+	public async Task<IActionResult> Get([FromRoute] int storeId, [FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var response = await _productService.GetAsync(id, cancellationToken);
+		var result = await _productService.GetAsync(storeId, id, cancellationToken);
 
-		return response is null ? NotFound() : Ok(response);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpPost("")]
 	public async Task<IActionResult> Add([FromRoute] int storeId, [FromBody] ProductRequest request, CancellationToken cancellationToken)
 	{
-		var newProduct = await _productService.AddAsync(storeId, request, cancellationToken);
+		var result = await _productService.AddAsync(storeId, request, cancellationToken);
 
-		return CreatedAtAction(nameof(Get), new { id = newProduct!.Id }, newProduct);
+		return result.IsSuccess
+			? CreatedAtAction(nameof(Get), new { storeId, id = result.Value.Id }, result.Value)
+			: result.ToProblem();
 	}
-
 
 	[HttpPut("{id}")]
 	public async Task<IActionResult> Update([FromRoute] int storeId, [FromRoute] int id, [FromBody] ProductRequest request, CancellationToken cancellationToken)
 	{
-		var IsUpdated = await _productService.UpdateAsync(storeId, id, request, cancellationToken);
+		var result = await _productService.UpdateAsync(storeId, id, request, cancellationToken);
 
-		return IsUpdated ? NoContent() : NotFound();
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 
 	[HttpPut("{id}/toggle-status")]
 	public async Task<IActionResult> ToggleStatus([FromRoute] int storeId, [FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var IsUpdated = await _productService.ToggleStatusAsync(storeId, id, cancellationToken);
+		var result = await _productService.ToggleStatusAsync(storeId, id, cancellationToken);
 
-		return IsUpdated ? NoContent() : NotFound();
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 
 	[HttpDelete("{id}")]
 	public async Task<IActionResult> Delete([FromRoute] int storeId, [FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var IsDeleted = await _productService.DeleteAsync(storeId, id, cancellationToken);
+		var result = await _productService.DeleteAsync(storeId, id, cancellationToken);
 
-		return IsDeleted ? NoContent() : NotFound();
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 }

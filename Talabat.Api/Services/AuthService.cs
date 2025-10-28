@@ -13,21 +13,21 @@ public class AuthService : IAuthService
 	}
 
 	private readonly int _refreshTokenExpiryDays = 14;
-	public async Task<AuthorResponse?> GetTokenAsync(string email, string password, CancellationToken cancellationToken = default)
+	public async Task<Result<AuthorResponse>> GetTokenAsync(string email, string password, CancellationToken cancellationToken = default)
 	{
 		var user = await _userManager.FindByEmailAsync(email);
 
 		if (user is null)
-			return null;
+			return Result.Failure<AuthorResponse>(UserErrors.InvalidCredentials);
 
 		var isValidPassword = await _userManager.CheckPasswordAsync(user, password);
 
 		if (!isValidPassword)
-			return null;
+			return Result.Failure<AuthorResponse>(UserErrors.InvalidCredentials);
 
 		//generate jwt token
 		var (token, expiresIn) = _jwtProvider.GenerateToken(user);
-		
+
 		//generate jwt refresh token
 		var refreshToken = GenerateRefreshToken();
 		var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpiryDays);
@@ -40,25 +40,29 @@ public class AuthService : IAuthService
 
 		await _userManager.UpdateAsync(user);
 
-		return new AuthorResponse(user.Id, user.Email, user.FirstName, user.LastName, token, expiresIn, refreshToken , refreshTokenExpiration); 
+		var response = new AuthorResponse(user.Id, user.Email, user.FirstName, user.LastName, token, expiresIn, refreshToken, refreshTokenExpiration);
+
+		return Result.Success(response);
 	}
 
-	public async Task<AuthorResponse?> GetRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken = default)
+	public async Task<Result<AuthorResponse>> GetRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken = default)
 	{
 		var userId = _jwtProvider.ValidateToken(token);
 
 		if (userId is null)
-			return null;
+			return Result.Failure<AuthorResponse>(UserErrors.InvalidJwtToken);
 
 		var user = await _userManager.FindByIdAsync(userId);
 
 		if (user is null)
-			return null;
+			return Result.Failure<AuthorResponse>(UserErrors.InvalidJwtToken);
+
 
 		var userRefreshToken = user.RefreshTokens.SingleOrDefault(t => t.Token == refreshToken && t.IsActive);
 
 		if (userRefreshToken is null)
-			return null;
+			return Result.Failure<AuthorResponse>(UserErrors.InvalidJwtToken);
+
 
 		userRefreshToken.RevokedOn = DateTime.UtcNow;
 
@@ -74,31 +78,36 @@ public class AuthService : IAuthService
 
 		await _userManager.UpdateAsync(user);
 
-		return new AuthorResponse(user.Id, user.Email, user.FirstName, user.LastName, newToken, expiresIn, newRefreshToken, refreshTokenExpiration);
+		var response = new AuthorResponse(user.Id, user.Email, user.FirstName, user.LastName, newToken, expiresIn, newRefreshToken, refreshTokenExpiration);
+
+		return Result.Success(response);
 	}
 
-	public async Task<bool> RevokeRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken = default)
+	public async Task<Result> RevokeRefreshTokenAsync(string token, string refreshToken, CancellationToken cancellationToken = default)
 	{
 		var userId = _jwtProvider.ValidateToken(token);
 
 		if (userId is null)
-			return false;
+			return Result.Failure(UserErrors.InvalidJwtToken);
+
 
 		var user = await _userManager.FindByIdAsync(userId);
 
 		if (user is null)
-			return false;
+			return Result.Failure(UserErrors.InvalidJwtToken);
+
 
 		var userRefreshToken = user.RefreshTokens.SingleOrDefault(t => t.Token == refreshToken && t.IsActive);
 
 		if (userRefreshToken is null)
-			return false;
+			return Result.Failure(UserErrors.InvalidRefreshToken);
+
 
 		userRefreshToken.RevokedOn = DateTime.UtcNow;
 
 		await _userManager.UpdateAsync(user);
 
-		return true;
+		return Result.Success();
 	}
 
 	private static string GenerateRefreshToken()
