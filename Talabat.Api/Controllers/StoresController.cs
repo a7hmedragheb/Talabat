@@ -35,7 +35,7 @@ public class StoresController : ControllerBase
 		var result = await _storeService.GetAsync(id, cancellationToken);
 
 		//return response is null ? NotFound() : Ok(response);
-		return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpPost("")]
@@ -46,7 +46,7 @@ public class StoresController : ControllerBase
 
 		return result.IsSuccess
 			? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
-			: BadRequest(result.Error);
+			: result.ToProblem();	
 	}
 
 
@@ -57,7 +57,7 @@ public class StoresController : ControllerBase
 
 		return result.IsSuccess
 			? NoContent()
-			: NotFound(result.Error);
+			: result.ToProblem();
 	}
 
 	[HttpPut("{id}/toggle-status")]
@@ -67,7 +67,7 @@ public class StoresController : ControllerBase
 
 		return result.IsSuccess
 			? NoContent()
-			: NotFound(result.Error);
+			: result.ToProblem();
 	}
 
 	[HttpDelete("{id}")]
@@ -77,6 +77,6 @@ public class StoresController : ControllerBase
 
 		return result.IsSuccess
 			? NoContent()
-			: NotFound(result.Error);
+			: result.ToProblem();
 	}
 }

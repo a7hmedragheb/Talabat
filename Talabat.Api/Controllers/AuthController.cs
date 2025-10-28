@@ -16,7 +16,7 @@ public class AuthController : ControllerBase
 	{
 		var result = await _authorService.GetTokenAsync(request.Email, request.Password, cancellationToken);
 
-		return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpPost("refresh")]
@@ -24,7 +24,7 @@ public class AuthController : ControllerBase
 	{
 		var result = await _authorService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
 
-		return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpPost("revoke-refresh-token")]
@@ -32,6 +32,6 @@ public class AuthController : ControllerBase
 	{
 		var result = await _authorService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
 
-		return result.IsSuccess ? Ok() : BadRequest(result.Error);
+		return result.IsSuccess ? Ok() : result.ToProblem();
 	}
 }

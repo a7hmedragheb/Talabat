@@ -16,7 +16,7 @@ public class ProductsController : ControllerBase
 	{
 		var result = await _productService.GetAllAsync(storeId, cancellationToken);
 
-		return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpGet("{id}")]
@@ -24,7 +24,7 @@ public class ProductsController : ControllerBase
 	{
 		var result = await _productService.GetAsync(storeId, id, cancellationToken);
 
-		return result.IsSuccess ? Ok(result.Value) : NotFound(result.Error);
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
 	[HttpPost("")]
@@ -34,7 +34,7 @@ public class ProductsController : ControllerBase
 
 		return result.IsSuccess
 			? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
-			: BadRequest(result.Error);
+			: result.ToProblem();
 	}
 
 	[HttpPut("{id}")]
@@ -42,7 +42,7 @@ public class ProductsController : ControllerBase
 	{
 		var result = await _productService.UpdateAsync(storeId, id, request, cancellationToken);
 
-		return result.IsSuccess ? NoContent() : NotFound(result.Error);
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 
 	[HttpPut("{id}/toggle-status")]
@@ -50,7 +50,7 @@ public class ProductsController : ControllerBase
 	{
 		var result = await _productService.ToggleStatusAsync(storeId, id, cancellationToken);
 
-		return result.IsSuccess ? NoContent() : NotFound(result.Error);
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 
 	[HttpDelete("{id}")]
@@ -58,6 +58,6 @@ public class ProductsController : ControllerBase
 	{
 		var result = await _productService.DeleteAsync(storeId, id, cancellationToken);
 
-		return result.IsSuccess ? NoContent() : NotFound(result.Error);
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 }
