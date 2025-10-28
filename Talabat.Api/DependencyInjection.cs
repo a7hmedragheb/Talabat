@@ -38,6 +38,10 @@ public static class DependencyInjection
 		services.AddScoped<IStoreService, StoreService>();
 		services.AddScoped<IProductService, ProductService>();
 
+
+		services.AddExceptionHandler<GlobalExceptionHandler>();
+		services.AddProblemDetails();
+
 		return services;
 	}
 

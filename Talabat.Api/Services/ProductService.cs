@@ -32,7 +32,7 @@ public class ProductService : IProductService
 		if (!storeIsExists)
 			return Result.Failure<ProductResponse>(StoreErrors.StoreNotFound);
 
-		var product = await _context.Products.FindAsync(id, cancellationToken);
+		var product = await _context.Products.SingleOrDefaultAsync(x => x.Id == id && x.StoreId == storeId, cancellationToken);
 
 		return product is not null
 			? Result.Success(product.Adapt<ProductResponse>())

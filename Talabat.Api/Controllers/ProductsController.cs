@@ -33,7 +33,7 @@ public class ProductsController : ControllerBase
 		var result = await _productService.AddAsync(storeId, request, cancellationToken);
 
 		return result.IsSuccess
-			? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
+			? CreatedAtAction(nameof(Get), new { storeId, id = result.Value.Id }, result.Value)
 			: result.ToProblem();
 	}
 
