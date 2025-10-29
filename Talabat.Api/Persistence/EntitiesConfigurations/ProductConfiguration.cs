@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
-namespace Talabat.Api.Persistence.EntitiesConfigurations;
+﻿namespace Talabat.Api.Persistence.EntitiesConfigurations;
 
 public class ProductConfiguration : IEntityTypeConfiguration<Product>
 {

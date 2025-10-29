@@ -1,6 +1,6 @@
 ﻿namespace Talabat.Api.Errors;
 
-public static class StoreErrors
+public record StoreErrors
 {
 	public static readonly Error StoreNotFound =
 	new("Store.NotFound", "No Store was found with the given ID", StatusCodes.Status404NotFound);
