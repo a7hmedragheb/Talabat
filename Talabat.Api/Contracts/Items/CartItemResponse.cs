@@ -1,5 +1,4 @@
 ﻿namespace Talabat.Api.Contracts;
-
 public record CartItemResponse(
 	 int Id,
 	 int ProductId,
