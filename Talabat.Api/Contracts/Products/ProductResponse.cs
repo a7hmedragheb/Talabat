@@ -4,7 +4,8 @@ public record ProductResponse(
 	int Id,
 	string Name,
 	string Description,
-	decimal Price,
+	decimal UnitPrice,
 	string Department,
-	int StoreId
+	int StoreId,
+	int Quantity
 );

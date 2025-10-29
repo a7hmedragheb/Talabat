@@ -1,6 +1,6 @@
 ﻿namespace Talabat.Api.Contracts;
 
-public class StoreRequestValidator : AbstractValidator<StoreRequest>	
+public class StoreRequestValidator : AbstractValidator<StoreRequest>
 {
 	public StoreRequestValidator()
 	{
@@ -15,12 +15,12 @@ public class StoreRequestValidator : AbstractValidator<StoreRequest>
 		RuleFor(x => x.Address)
 		.NotEmpty()
 			.Length(3, 250);
-		
+
 		RuleFor(x => x.Category)
 		.NotEmpty()
 			.Length(3, 100);
 
-		RuleFor(x=>x.PhoneNumber)
+		RuleFor(x => x.PhoneNumber)
 			.NotEmpty()
 			.Matches(RegexPatterns.EgyptianPhone)
 			.WithMessage("Invalid Egyptian phone number format.");

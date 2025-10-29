@@ -48,4 +48,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
 	public DbSet<Store> Stores { set; get; }
 	public DbSet<Product> Products { set; get; }
+	public DbSet<Cart> Carts { set; get; }
+	public DbSet<CartItem> CartItems { set; get; }
 }
