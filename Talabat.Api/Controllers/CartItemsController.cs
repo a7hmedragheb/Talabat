@@ -1,7 +1,9 @@
-﻿namespace Talabat.Api.Controllers;
+﻿
+namespace Talabat.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class CartItemsController : ControllerBase
 {
 	private readonly ICartItemService _cartItemService;
@@ -15,9 +17,9 @@ public class CartItemsController : ControllerBase
 	public async Task<IActionResult> GetAllItems(CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
-		
+
 		var result = await _cartItemService.GetAllItemsAsync(userId!, cancellationToken);
-		
+
 		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
@@ -25,9 +27,9 @@ public class CartItemsController : ControllerBase
 	public async Task<IActionResult> GetItem([FromRoute] int itemId, CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
-		
+
 		var result = await _cartItemService.GetItemByIdAsync(userId!, itemId, cancellationToken);
-		
+
 		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
@@ -37,7 +39,7 @@ public class CartItemsController : ControllerBase
 		var userId = User.GetUserId();
 
 		var result = await _cartItemService.UpdateQuantityAsync(userId!, itemId, request.Quantity, cancellationToken);
-		
+
 		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 }

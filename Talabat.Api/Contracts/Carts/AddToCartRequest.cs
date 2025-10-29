@@ -2,5 +2,5 @@
 
 public record AddToCartRequest(
 	 int ProductId,
-	 int Quantity 
+	 int Quantity
 );

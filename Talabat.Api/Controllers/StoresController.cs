@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-
-namespace Talabat.Api.Controllers;
+﻿namespace Talabat.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -46,7 +44,7 @@ public class StoresController : ControllerBase
 
 		return result.IsSuccess
 			? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
-			: result.ToProblem();	
+			: result.ToProblem();
 	}
 
 

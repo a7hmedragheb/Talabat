@@ -57,15 +57,30 @@ public class CartItemService : ICartItemService
 	{
 		var item = await _context.CartItems
 			.Include(i => i.Cart)
+			.Include(i => i.Product)
 			.FirstOrDefaultAsync(i => i.Id == itemId && i.Cart.UserId == userId, cancellationToken);
 
 		if (item is null)
 			return Result.Failure(ItemErrors.ItemNotFound);
 
-		if (quantity <= 0)
-			return Result.Failure(ItemErrors.InvalidQuantity);
+		int difference = quantity - item.Quantity;
+
+		if (difference > 0)
+		{
+			if (difference > item.Product.Quantity)
+				return Result.Failure(ItemErrors.InsufficientStock);
+
+			item.Product.Quantity -= difference;
+		}
+		else if (difference < 0)
+		{
+			item.Product.Quantity += Math.Abs(difference);
+		}
 
 		item.Quantity = quantity;
+
+		item.Product.IsActive = item.Product.Quantity > 0;
+
 		await _context.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();

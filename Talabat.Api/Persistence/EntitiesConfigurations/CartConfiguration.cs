@@ -4,6 +4,6 @@ public class CartConfiguration : IEntityTypeConfiguration<Cart>
 {
 	public void Configure(EntityTypeBuilder<Cart> builder)
 	{
-		builder.Property(c => c.UserId) .HasMaxLength(450);
+		builder.Property(c => c.UserId).HasMaxLength(450);
 	}
 }
