@@ -1,12 +1,18 @@
-﻿namespace Talabat.Api.Services;
+﻿using Microsoft.Extensions.Caching.Hybrid;
+
+namespace Talabat.Api.Services;
 
 public class ProductService : IProductService
 {
 	private readonly ApplicationDbContext _context;
+	private readonly HybridCache _hybridCache;
 
-	public ProductService(ApplicationDbContext context)
+	private const string _cachePrefix = "availableProducts";
+
+	public ProductService(ApplicationDbContext context, HybridCache hybridCache)
 	{
 		_context = context;
+		_hybridCache = hybridCache;
 	}
 
 	public async Task<Result<IEnumerable<ProductResponse>>> GetAllAsync(int storeId, CancellationToken cancellationToken = default)
@@ -16,11 +22,23 @@ public class ProductService : IProductService
 		if (!storeIsExists)
 			return Result.Failure<IEnumerable<ProductResponse>>(StoreErrors.StoreNotFound);
 
-		var response = await _context.Products
-			.Where(x => x.StoreId == storeId && x.IsActive)
-			.AsNoTracking()
-			.ProjectToType<ProductResponse>()
-			.ToListAsync(cancellationToken);
+		var cacheKey = $"{_cachePrefix}-{storeId}";
+
+
+		var response = await _hybridCache.GetOrCreateAsync<IEnumerable<ProductResponse>>(
+			cacheKey,
+
+			async cacheEntry =>
+			{
+				return await _context.Products
+							.Where(x => x.StoreId == storeId && x.IsActive)
+							.AsNoTracking()
+							.ProjectToType<ProductResponse>()
+							.ToListAsync(cancellationToken);
+			},
+			cancellationToken: cancellationToken
+		);
+
 
 		return Result.Success<IEnumerable<ProductResponse>>(response);
 	}
@@ -60,6 +78,8 @@ public class ProductService : IProductService
 
 		var response = product.Adapt<ProductResponse>();
 
+		await _hybridCache.RemoveAsync($"{_cachePrefix}-{storeId}", cancellationToken);
+
 		return Result.Success(response);
 	}
 
@@ -92,6 +112,8 @@ public class ProductService : IProductService
 
 		await _context.SaveChangesAsync(cancellationToken);
 
+		await _hybridCache.RemoveAsync($"{_cachePrefix}-{storeId}", cancellationToken);
+
 		return Result.Success();
 	}
 
@@ -111,6 +133,8 @@ public class ProductService : IProductService
 
 		await _context.SaveChangesAsync(cancellationToken);
 
+		await _hybridCache.RemoveAsync($"{_cachePrefix}-{storeId}", cancellationToken);
+
 		return Result.Success();
 	}
 
@@ -129,6 +153,8 @@ public class ProductService : IProductService
 		product.IsActive = !product.IsActive;
 
 		await _context.SaveChangesAsync(cancellationToken);
+
+		await _hybridCache.RemoveAsync($"{_cachePrefix}-{storeId}", cancellationToken);
 
 		return Result.Success();
 	}
