@@ -1,8 +1,14 @@
+using Serilog;
 using Talabat.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDependencies(builder.Configuration);
+
+
+builder.Host.UseSerilog((context, configuration) =>
+	configuration.ReadFrom.Configuration(context.Configuration)
+);
 
 var app = builder.Build();
 
@@ -12,6 +18,8 @@ if (app.Environment.IsDevelopment())
 	app.MapOpenApi();
 	app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
+
+app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
 
