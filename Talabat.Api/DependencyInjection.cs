@@ -39,6 +39,7 @@ public static class DependencyInjection
 		services.AddScoped<IProductService, ProductService>();
 		services.AddScoped<ICartService, CartService>();
 		services.AddScoped<ICartItemService, CartItemService>();
+		services.AddScoped<IOrderService, OrderService>();
 
 
 		services.AddExceptionHandler<GlobalExceptionHandler>();

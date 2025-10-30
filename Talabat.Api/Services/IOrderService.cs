@@ -1,0 +1,8 @@
+﻿namespace Talabat.Api.Services;
+
+public interface IOrderService
+{
+	Task<Result<IEnumerable<OrderResponse>>> GetUserOrdersAsync(string userId, CancellationToken cancellationToken);
+	Task<Result<OrderResponse>> CreateOrderAsync(string userId, CancellationToken cancellationToken);
+	Task<Result> UpdateOrderStatusAsync(int orderId, OrderStatus newStatus, CancellationToken cancellationToken);
+}
