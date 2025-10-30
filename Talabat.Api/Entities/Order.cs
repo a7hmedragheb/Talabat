@@ -9,5 +9,7 @@ public class Order
 	public decimal TotalPrice { get; set; }
 	public OrderStatus Status { get; set; } = OrderStatus.Pending;
 	public ICollection<OrderItem> Items { get; set; } = [];
+	public bool IsPaid { get; set; } = false;
+	public DateTime? PaidAt { get; set; }
 }
 	

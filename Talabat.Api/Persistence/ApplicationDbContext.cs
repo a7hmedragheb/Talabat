@@ -52,4 +52,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<CartItem> CartItems { set; get; }
 	public DbSet<Order> Orders { set; get; }
 	public DbSet<OrderItem> OrderItems { set; get; }
+	public DbSet<Payment> Payments { get; set; }
+
 }

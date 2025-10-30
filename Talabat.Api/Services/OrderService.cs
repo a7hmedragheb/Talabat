@@ -8,7 +8,7 @@ public class OrderService : IOrderService
 		_context = context;
 	}
 
-	public async Task<Result<IEnumerable<OrderResponse>>> GetUserOrdersAsync(string userId, CancellationToken cancellationToken)
+	public async Task<Result<IEnumerable<UserOrdersResponse>>> GetUserOrdersAsync(string userId, CancellationToken cancellationToken)
 	{
 		var orders = await _context.Orders
 			  .Include(o => o.Items)
@@ -17,17 +17,19 @@ public class OrderService : IOrderService
 			  .AsNoTracking()
 			  .ToListAsync(cancellationToken);
 
-		var response = orders.Select(o => new OrderResponse(
-			   o.Id,
-			   DateOnly.FromDateTime(o.CreatedAt),
-			   o.Status.ToString(),
-			   o.TotalPrice,
-			   o.Items.Select(i => new OrderItemResponse(
-				   i.ProductId,
-				   i.Product.Name,
-				   i.Quantity,
-				   i.UnitPrice,
-				   i.Quantity * i.UnitPrice
+		var response = orders.Select(order => new UserOrdersResponse(
+			   order.Id,
+			   DateOnly.FromDateTime(order.CreatedAt),
+			   order.Status.ToString(),
+			   order.TotalPrice,
+			   order.IsPaid,
+			   order.PaidAt.HasValue ? DateOnly.FromDateTime(order.PaidAt.Value) : (DateOnly?)null, 
+			   order.Items.Select(item => new OrderItemResponse(
+				   item.ProductId,
+				   item.Product.Name,
+				   item.Quantity,
+				   item.UnitPrice,
+				   item.Quantity * item.UnitPrice
 			   ))
 		   ));
 
@@ -84,7 +86,7 @@ public class OrderService : IOrderService
 
 	public async Task<Result> UpdateOrderStatusAsync(int orderId, OrderStatus newStatus, CancellationToken cancellationToken)
 	{
-		var order = await _context.Orders.FindAsync(orderId);
+		var order = await _context.Orders.FindAsync(orderId, cancellationToken);
 
 		if (order is null)
 			return Result.Failure(OrderErrors.OrderNotFound);
