@@ -1,4 +1,7 @@
-﻿namespace Talabat.Api.Services;
+﻿using Talabat.Api.Contracts.Common;
+using System.Linq.Dynamic.Core;
+
+namespace Talabat.Api.Services;
 
 public class StoreService : IStoreService
 {
@@ -16,13 +19,32 @@ public class StoreService : IStoreService
 		return stores.Adapt<IEnumerable<StoreResponse>>();
 	}
 
-	public async Task<IEnumerable<StoreResponse>> GetAvailable(CancellationToken cancellationToken = default)
+	public async Task<Result<PaginatedList<StoreResponse>>> GetAvailable(RequestFilters filters, CancellationToken cancellationToken = default)
 	{
-		return await _context.Stores
-			.Where(x => x.IsActive)
-			.AsNoTracking()
+		var query = _context.Stores
+			.Where(x => x.IsActive);
+
+
+		if (!string.IsNullOrEmpty(filters.SearchValue))
+		{
+			query = query.Where(x => x.Name.Contains(filters.SearchValue));
+		}
+
+
+		if (!string.IsNullOrEmpty(filters.SortColumn))
+		{
+			query = query.OrderBy($"{filters.SortColumn} {filters.SortDirection}");
+		}
+
+		var source = query
 			.ProjectToType<StoreResponse>()
-			.ToListAsync(cancellationToken);
+			.AsNoTracking();
+
+
+		var stores = await PaginatedList<StoreResponse>
+			.CreateAsync(source, filters.PageNumber, filters.PageSize, cancellationToken);
+
+		return Result.Success(stores);
 	}
 
 	public async Task<Result<StoreResponse>> GetAsync(int id, CancellationToken cancellationToken = default)
