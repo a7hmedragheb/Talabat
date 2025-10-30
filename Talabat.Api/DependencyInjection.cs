@@ -39,10 +39,18 @@ public static class DependencyInjection
 		services.AddScoped<IProductService, ProductService>();
 		services.AddScoped<ICartService, CartService>();
 		services.AddScoped<ICartItemService, CartItemService>();
+		services.AddScoped<IOrderService, OrderService>();
+		services.AddScoped<IPaymentService, PaymentService>();
 
 
 		services.AddExceptionHandler<GlobalExceptionHandler>();
 		services.AddProblemDetails();
+
+		var stripeKey = configuration["Stripe:SecretKey"];
+		if (!string.IsNullOrWhiteSpace(stripeKey))
+		{
+			Stripe.StripeConfiguration.ApiKey = stripeKey;
+		}
 
 		return services;
 	}

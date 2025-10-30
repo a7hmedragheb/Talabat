@@ -16,3 +16,5 @@ global using Talabat.Api.Errors;
 global using Talabat.Api.Extensions;
 global using Talabat.Api.Persistence;
 global using Talabat.Api.Services;
+global using Talabat.Api.Enums;
+
