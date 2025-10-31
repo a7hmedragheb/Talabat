@@ -1,4 +1,6 @@
-﻿namespace Talabat.Api.Controllers;
+﻿using Talabat.Api.Contracts.Common;
+
+namespace Talabat.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -20,11 +22,11 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpGet("available")]
-	public async Task<IActionResult> GetAvailable(CancellationToken cancellationToken)
+	public async Task<IActionResult> GetAvailable([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
 	{
-		var response = await _storeService.GetAvailable(cancellationToken);
+		var result = await _storeService.GetAvailable(filters, cancellationToken);
 
-		return Ok(response);
+		return Ok(result.Value);
 	}
 
 	[HttpGet("{id}")]

@@ -5,15 +5,18 @@
 public class AuthController : ControllerBase
 {
 	private readonly IAuthService _authorService;
-
-	public AuthController(IAuthService authorService)
+	private ILogger<AuthController> _logger;
+	public AuthController(IAuthService authorService, ILogger<AuthController> logger)
 	{
 		_authorService = authorService;
+		_logger = logger;
 	}
 
 	[HttpPost("")]
 	public async Task<IActionResult> LoginAsync([FromBody] LoginRequest request, CancellationToken cancellationToken)
 	{
+		_logger.LogInformation("Logging with email: {email} and password: {password}", request.Email, request.Password);
+
 		var result = await _authorService.GetTokenAsync(request.Email, request.Password, cancellationToken);
 
 		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();

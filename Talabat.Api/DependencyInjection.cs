@@ -13,6 +13,8 @@ public static class DependencyInjection
 	{
 		services.AddControllers();
 
+		services.AddHybridCache();
+
 		services.AddCors(options =>
 			  options.AddDefaultPolicy(builder =>
 				   builder
@@ -51,6 +53,9 @@ public static class DependencyInjection
 		{
 			Stripe.StripeConfiguration.ApiKey = stripeKey;
 		}
+
+		services.AddHealthChecks()
+			.AddSqlServer(name: "database", connectionString: configuration.GetConnectionString("DefaultConnection")!);
 
 		return services;
 	}

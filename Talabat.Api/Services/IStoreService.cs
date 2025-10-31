@@ -1,9 +1,11 @@
-﻿namespace Talabat.Api.Services;
+﻿using Talabat.Api.Contracts.Common;
+
+namespace Talabat.Api.Services;
 
 public interface IStoreService
 {
 	Task<IEnumerable<StoreResponse>> GetAllAsync(CancellationToken cancellationToken = default);
-	Task<IEnumerable<StoreResponse>> GetAvailable(CancellationToken cancellationToken = default);
+	Task<Result<PaginatedList<StoreResponse>>> GetAvailable(RequestFilters filters, CancellationToken cancellationToken = default);
 	Task<Result<StoreResponse>> GetAsync(int id, CancellationToken cancellationToken = default);
 	Task<Result<StoreResponse>> AddAsync(StoreRequest request, CancellationToken cancellationToken = default);
 	Task<Result> UpdateAsync(int id, StoreRequest request, CancellationToken cancellationToken = default);
