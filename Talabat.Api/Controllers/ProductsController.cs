@@ -1,4 +1,6 @@
-﻿namespace Talabat.Api.Controllers;
+﻿using Microsoft.AspNetCore.RateLimiting;
+
+namespace Talabat.Api.Controllers;
 
 [Route("api/stores/{storeId}/[controller]")]
 [ApiController]
@@ -13,6 +15,7 @@ public class ProductsController : ControllerBase
 	}
 
 	[HttpGet("")]
+	[EnableRateLimiting(RateLimiters.Concurrency)]
 	public async Task<IActionResult> GetAll([FromRoute] int storeId, CancellationToken cancellationToken)
 	{
 		var result = await _productService.GetAllAsync(storeId, cancellationToken);

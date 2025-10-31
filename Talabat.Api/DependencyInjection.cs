@@ -1,10 +1,12 @@
 ﻿using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 using System.Reflection;
 using System.Text;
+using System.Threading.RateLimiting;
 
 namespace Talabat.Api;
 public static class DependencyInjection
@@ -56,6 +58,8 @@ public static class DependencyInjection
 
 		services.AddHealthChecks()
 			.AddSqlServer(name: "database", connectionString: configuration.GetConnectionString("DefaultConnection")!);
+
+		services.AddRateLimitingConfig();
 
 		return services;
 	}
@@ -120,4 +124,46 @@ public static class DependencyInjection
 
 		return services;
 	}
+
+	private static IServiceCollection AddRateLimitingConfig(this IServiceCollection services)
+	{
+		services.AddRateLimiter(rateLimiterOptions =>
+		{
+			rateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+			rateLimiterOptions.AddPolicy(RateLimiters.IpLimiter, httpContext =>
+				RateLimitPartition.GetFixedWindowLimiter(
+
+					partitionKey: httpContext.Connection.RemoteIpAddress?.ToString(),
+					factory: _ => new FixedWindowRateLimiterOptions
+					{
+						PermitLimit = 2,
+						Window = TimeSpan.FromSeconds(20)
+					}
+				)
+			);
+
+			rateLimiterOptions.AddPolicy(RateLimiters.UserLimiter, httpContext =>
+				RateLimitPartition.GetFixedWindowLimiter(
+
+					partitionKey: httpContext.User.GetUserId(),
+					factory: _ => new FixedWindowRateLimiterOptions
+					{
+						PermitLimit = 2,
+						Window = TimeSpan.FromSeconds(20)
+					}
+				)
+			);
+
+			rateLimiterOptions.AddConcurrencyLimiter(RateLimiters.Concurrency, options =>
+			{
+				options.PermitLimit = 1000;
+				options.QueueLimit = 100;
+				options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+			});
+		});
+
+		return services;
+	}
+
 }

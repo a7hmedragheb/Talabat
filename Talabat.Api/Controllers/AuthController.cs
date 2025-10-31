@@ -1,7 +1,10 @@
-﻿namespace Talabat.Api.Controllers;
+﻿using Microsoft.AspNetCore.RateLimiting;
+
+namespace Talabat.Api.Controllers;
 
 [Route("[controller]")]
 [ApiController]
+[EnableRateLimiting(RateLimiters.IpLimiter)]
 public class AuthController : ControllerBase
 {
 	private readonly IAuthService _authorService;

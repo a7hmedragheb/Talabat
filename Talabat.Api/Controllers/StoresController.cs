@@ -1,4 +1,5 @@
-﻿using Talabat.Api.Contracts.Common;
+﻿using Microsoft.AspNetCore.RateLimiting;
+using Talabat.Api.Contracts.Common;
 
 namespace Talabat.Api.Controllers;
 
@@ -22,6 +23,7 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpGet("available")]
+	[EnableRateLimiting(RateLimiters.UserLimiter)]
 	public async Task<IActionResult> GetAvailable([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.GetAvailable(filters, cancellationToken);

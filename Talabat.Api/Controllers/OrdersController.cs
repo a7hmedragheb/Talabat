@@ -1,8 +1,11 @@
-﻿namespace Talabat.Api.Controllers;
+﻿using Microsoft.AspNetCore.RateLimiting;
+
+namespace Talabat.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
+[EnableRateLimiting(RateLimiters.Concurrency)]
 public class OrdersController : ControllerBase
 {
 	private readonly IOrderService _orderService;
