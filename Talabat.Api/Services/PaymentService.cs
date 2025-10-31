@@ -35,7 +35,7 @@ public class PaymentService : IPaymentService
 		var options = new PaymentIntentCreateOptions
 		{
 			Amount = amountInCents,
-			Currency = "usd", 
+			Currency = "usd",
 			PaymentMethod = request.PaymentToken,
 			Confirm = true,
 			Description = $"Payment for Order {order.Id}"

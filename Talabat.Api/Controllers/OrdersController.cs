@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
-
-namespace Talabat.Api.Controllers;
+﻿namespace Talabat.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]

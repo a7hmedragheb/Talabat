@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
-
-namespace Talabat.Api.Controllers;
+﻿namespace Talabat.Api.Controllers;
 
 [Route("[controller]")]
 [ApiController]
@@ -8,7 +6,7 @@ namespace Talabat.Api.Controllers;
 public class AuthController : ControllerBase
 {
 	private readonly IAuthService _authorService;
-	private ILogger<AuthController> _logger;
+	private readonly ILogger<AuthController> _logger;
 	public AuthController(IAuthService authorService, ILogger<AuthController> logger)
 	{
 		_authorService = authorService;

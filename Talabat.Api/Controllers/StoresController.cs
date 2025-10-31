@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
-using Talabat.Api.Contracts.Common;
+﻿using Asp.Versioning;
 
 namespace Talabat.Api.Controllers;
 
+[ApiVersion(1, Deprecated = true)]
+[ApiVersion(2)]
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
@@ -22,11 +23,22 @@ public class StoresController : ControllerBase
 		return Ok(response);
 	}
 
+	[MapToApiVersion(1)]
 	[HttpGet("available")]
 	[EnableRateLimiting(RateLimiters.UserLimiter)]
-	public async Task<IActionResult> GetAvailable([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
+	public async Task<IActionResult> GetAvailableV1([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
 	{
-		var result = await _storeService.GetAvailable(filters, cancellationToken);
+		var result = await _storeService.GetAvailableV1(filters, cancellationToken);
+
+		return Ok(result.Value);
+	}
+
+	[MapToApiVersion(2)]
+	[HttpGet("available")]
+	[EnableRateLimiting(RateLimiters.UserLimiter)]
+	public async Task<IActionResult> GetAvailableV2([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
+	{
+		var result = await _storeService.GetAvailableV2(filters, cancellationToken);
 
 		return Ok(result.Value);
 	}
@@ -36,7 +48,6 @@ public class StoresController : ControllerBase
 	{
 		var result = await _storeService.GetAsync(id, cancellationToken);
 
-		//return response is null ? NotFound() : Ok(response);
 		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
@@ -46,9 +57,7 @@ public class StoresController : ControllerBase
 
 		var result = await _storeService.AddAsync(request, cancellationToken);
 
-		return result.IsSuccess
-			? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value)
-			: result.ToProblem();
+		return result.IsSuccess ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value) : result.ToProblem();
 	}
 
 
@@ -57,9 +66,7 @@ public class StoresController : ControllerBase
 	{
 		var result = await _storeService.UpdateAsync(id, request, cancellationToken);
 
-		return result.IsSuccess
-			? NoContent()
-			: result.ToProblem();
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 
 	[HttpPut("{id}/toggle-status")]
@@ -67,9 +74,7 @@ public class StoresController : ControllerBase
 	{
 		var result = await _storeService.ToggleStatusAsync(id, cancellationToken);
 
-		return result.IsSuccess
-			? NoContent()
-			: result.ToProblem();
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 
 	[HttpDelete("{id}")]
@@ -77,8 +82,6 @@ public class StoresController : ControllerBase
 	{
 		var result = await _storeService.DeleteAsync(id, cancellationToken);
 
-		return result.IsSuccess
-			? NoContent()
-			: result.ToProblem();
+		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
 }
