@@ -22,22 +22,24 @@ public class AuthService : IAuthService
 		if (!isValidPassword)
 			return Result.Failure<AuthorResponse>(UserErrors.InvalidCredentials);
 
-		////generate jwt token
-		//var (token, expiresIn) = _jwtProvider.GenerateToken(user);
+		var userRoles = await _userManager.GetRolesAsync(user);
 
-		////generate jwt refresh token
-		//var refreshToken = GenerateRefreshToken();
-		//var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpiryDays);
+		var (token, expiresIn) = _jwtProvider.GenerateToken(user, userRoles);
 
-		//user.RefreshTokens.Add(new RefreshToken
-		//{
-		//	Token = refreshToken,
-		//	ExpiresOn = refreshTokenExpiration
-		//});
+		var refreshToken = GenerateRefreshToken();
 
-		//await _userManager.UpdateAsync(user);
+		var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpiryDays);
 
-		var response = await GenerateAuthorResponse(user);
+		user.RefreshTokens.Add(new RefreshToken
+		{
+			Token = refreshToken,
+			ExpiresOn = refreshTokenExpiration
+		});
+
+		await _userManager.UpdateAsync(user);
+
+		var response = new AuthorResponse(user.Id, user.Email, user.FirstName, user.LastName, token, expiresIn, refreshToken, refreshTokenExpiration);
+
 
 		return Result.Success(response);
 	}
@@ -60,8 +62,12 @@ public class AuthService : IAuthService
 
 		userRefreshToken.RevokedOn = DateTime.UtcNow;
 
-		var (newToken, expiresIn) = _jwtProvider.GenerateToken(user);
+		var userRoles = await _userManager.GetRolesAsync(user);
+
+		var (newToken, expiresIn) = _jwtProvider.GenerateToken(user, userRoles);
+
 		var newRefreshToken = GenerateRefreshToken();
+
 		var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpiryDays);
 
 		user.RefreshTokens.Add(new RefreshToken
@@ -100,7 +106,7 @@ public class AuthService : IAuthService
 		return Result.Success();
 	}
 
-	public async Task<Result<AuthorResponse>> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
 	{
 		var emailIsExists = await _userManager.Users.AnyAsync(u => u.Email == request.Email, cancellationToken);
 
@@ -114,13 +120,15 @@ public class AuthService : IAuthService
 
 		if (result.Succeeded)
 		{
-			var response = await GenerateAuthorResponse(user);
-			return Result.Success(response);
+			//Add Default Member Role
+			await _userManager.AddToRoleAsync(user, DefaultRoles.Member.Name);
+
+			return Result.Success();
 		}
 
 		var error = result.Errors.First();
 
-		return Result.Failure<AuthorResponse>(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
+		return Result.Failure(new Error(error.Code, error.Description, StatusCodes.Status400BadRequest));
 	}
 
 	private static string GenerateRefreshToken()
@@ -128,26 +136,5 @@ public class AuthService : IAuthService
 		var refreshToken = RandomNumberGenerator.GetBytes(64);
 
 		return Convert.ToBase64String(refreshToken);
-	}
-
-	private async Task<AuthorResponse> GenerateAuthorResponse(ApplicationUser user)
-	{
-		var (token, expiresIn) = _jwtProvider.GenerateToken(user);
-
-		var refreshToken = GenerateRefreshToken();
-
-		var refreshTokenExpiration = DateTime.UtcNow.AddDays(_refreshTokenExpiryDays);
-
-		user.RefreshTokens.Add(new RefreshToken
-		{
-			Token = refreshToken,
-			ExpiresOn = refreshTokenExpiration
-		});
-
-		await _userManager.UpdateAsync(user);
-
-		var response = new AuthorResponse(user.Id, user.Email, user.FirstName, user.LastName, token, expiresIn, refreshToken, refreshTokenExpiration);
-
-		return response;
 	}
 }

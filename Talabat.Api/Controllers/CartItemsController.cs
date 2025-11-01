@@ -6,13 +6,13 @@
 public class CartItemsController : ControllerBase
 {
 	private readonly ICartItemService _cartItemService;
-
 	public CartItemsController(ICartItemService cartItemService)
 	{
 		_cartItemService = cartItemService;
 	}
 
 	[HttpGet("")]
+	[Authorize(Roles = DefaultRoles.Member.Name)]
 	public async Task<IActionResult> GetAllItems(CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
@@ -23,6 +23,7 @@ public class CartItemsController : ControllerBase
 	}
 
 	[HttpGet("{itemId}")]
+	[Authorize(Roles = DefaultRoles.Member.Name)]
 	public async Task<IActionResult> GetItem([FromRoute] int itemId, CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
@@ -33,6 +34,7 @@ public class CartItemsController : ControllerBase
 	}
 
 	[HttpPut("{itemId}")]
+	[Authorize(Roles = DefaultRoles.Member.Name)]
 	public async Task<IActionResult> UpdateQuantity([FromRoute] int itemId, [FromBody] UpdateQuantityRequest request, CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();

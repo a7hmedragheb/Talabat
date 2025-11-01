@@ -2,7 +2,6 @@
 
 [Route("api/orders/{orderId}/[controller]")]
 [ApiController]
-[Authorize]
 public class PaymentsController : ControllerBase
 {
 	private readonly IPaymentService _paymentService;
@@ -12,6 +11,7 @@ public class PaymentsController : ControllerBase
 	}
 
 	[HttpPost("")]
+	[Authorize(Roles = DefaultRoles.Member.Name)]
 	public async Task<IActionResult> Pay([FromRoute] int orderId, [FromBody] PayOrderRequest request, CancellationToken cancellationToken)
 	{
 		var result = await _paymentService.PayOrderAsync(orderId, request, cancellationToken);

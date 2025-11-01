@@ -6,7 +6,6 @@ namespace Talabat.Api.Controllers;
 [ApiVersion(2)]
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
 public class StoresController : ControllerBase
 {
 	private readonly IStoreService _storeService;
@@ -16,6 +15,7 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpGet("")]
+	[Authorize(Roles = DefaultRoles.Admin.Name)]
 	public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
 	{
 		var response = await _storeService.GetAllAsync(cancellationToken);
@@ -26,6 +26,7 @@ public class StoresController : ControllerBase
 	[MapToApiVersion(1)]
 	[HttpGet("available")]
 	[EnableRateLimiting(RateLimiters.UserLimiter)]
+	[Authorize(Roles = $"{DefaultRoles.Admin.Name},{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]
 	public async Task<IActionResult> GetAvailableV1([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.GetAvailableV1(filters, cancellationToken);
@@ -36,6 +37,7 @@ public class StoresController : ControllerBase
 	[MapToApiVersion(2)]
 	[HttpGet("available")]
 	[EnableRateLimiting(RateLimiters.UserLimiter)]
+	[Authorize(Roles = $"{DefaultRoles.Admin.Name},{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]
 	public async Task<IActionResult> GetAvailableV2([FromQuery] RequestFilters filters, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.GetAvailableV2(filters, cancellationToken);
@@ -44,6 +46,8 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpGet("{id}")]
+	[EnableRateLimiting(RateLimiters.UserLimiter)]
+	[Authorize(Roles = $"{DefaultRoles.Admin.Name},{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]
 	public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.GetAsync(id, cancellationToken);
@@ -52,6 +56,7 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpPost("")]
+	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Admin.Name}")]
 	public async Task<IActionResult> Add([FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
 
@@ -62,6 +67,7 @@ public class StoresController : ControllerBase
 
 
 	[HttpPut("{id}")]
+	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Admin.Name}")]
 	public async Task<IActionResult> Update([FromRoute] int id, [FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.UpdateAsync(id, request, cancellationToken);
@@ -70,6 +76,7 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpPut("{id}/toggle-status")]
+	[Authorize(Roles = DefaultRoles.Admin.Name)]
 	public async Task<IActionResult> ToggleStatus([FromRoute] int id, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.ToggleStatusAsync(id, cancellationToken);
@@ -78,6 +85,7 @@ public class StoresController : ControllerBase
 	}
 
 	[HttpDelete("{id}")]
+	[Authorize(Roles = DefaultRoles.Admin.Name)]
 	public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken cancellationToken)
 	{
 		var result = await _storeService.DeleteAsync(id, cancellationToken);

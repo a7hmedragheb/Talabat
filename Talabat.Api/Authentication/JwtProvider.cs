@@ -2,26 +2,27 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 
 namespace Talabat.Api.Authentication;
 
 public class JwtProvider : IJwtProvider
 {
 	private readonly JwtOptions _jwtOptions;
-
 	public JwtProvider(IOptions<JwtOptions> jwtOptions)
 	{
 		_jwtOptions = jwtOptions.Value;
 	}
 
-	public (string token, int expiresIn) GenerateToken(ApplicationUser user)
+	public (string token, int expiresIn) GenerateToken(ApplicationUser user, IEnumerable<string> roles)
 	{
 		Claim[] claims = [
 			new(JwtRegisteredClaimNames.Sub , user.Id),
-			new(JwtRegisteredClaimNames.Email , user.Email!),
-			new(JwtRegisteredClaimNames.GivenName , user.FirstName),
-			new(JwtRegisteredClaimNames.FamilyName , user.LastName),
-			new(JwtRegisteredClaimNames.Jti , Guid.NewGuid().ToString())
+			new(JwtRegisteredClaimNames.Email, user.Email!),
+			new(JwtRegisteredClaimNames.GivenName, user.FirstName),
+			new(JwtRegisteredClaimNames.FamilyName, user.LastName),
+			new(JwtRegisteredClaimNames.Jti , Guid.NewGuid().ToString()),
+			new (nameof(roles), JsonSerializer.Serialize(roles),JsonClaimValueTypes.JsonArray)
 		];
 
 		var symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.key));

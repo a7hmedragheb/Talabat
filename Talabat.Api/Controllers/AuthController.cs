@@ -44,6 +44,6 @@ public class AuthController : ControllerBase
 	{
 		var result = await _authorService.RegisterAsync(request, cancellationToken);
 
-		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+		return result.IsSuccess ? Ok() : result.ToProblem();
 	}
 }
