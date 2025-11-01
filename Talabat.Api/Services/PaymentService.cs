@@ -48,7 +48,7 @@ public class PaymentService : IPaymentService
 		{
 			paymentIntent = await paymentIntentService.CreateAsync(options, cancellationToken: cancellationToken);
 		}
-		catch (StripeException ex)
+		catch (StripeException)
 		{
 			return Result.Failure<PayOrderResponse>(PaymentErrors.PaymentFailed);
 		}

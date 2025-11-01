@@ -38,4 +38,12 @@ public class AuthController : ControllerBase
 
 		return result.IsSuccess ? Ok() : result.ToProblem();
 	}
+
+	[HttpPost("register")]
+	public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
+	{
+		var result = await _authorService.RegisterAsync(request, cancellationToken);
+
+		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
+	}
 }
