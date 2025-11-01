@@ -1,6 +1,4 @@
-﻿using System.Linq.Dynamic.Core;
-
-namespace Talabat.Api.Services;
+﻿namespace Talabat.Api.Services;
 
 public class StoreService : IStoreService
 {

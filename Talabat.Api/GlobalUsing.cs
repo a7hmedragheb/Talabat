@@ -6,6 +6,8 @@ global using Microsoft.AspNetCore.RateLimiting;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.Extensions.Options;
+global using Microsoft.AspNetCore.Identity;
+global using System.Linq.Dynamic.Core;
 
 
 global using Talabat.Api.Abstractions;
