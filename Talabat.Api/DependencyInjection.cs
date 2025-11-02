@@ -159,7 +159,7 @@ public static class DependencyInjection
 					partitionKey: httpContext.Connection.RemoteIpAddress?.ToString(),
 					factory: _ => new FixedWindowRateLimiterOptions
 					{
-						PermitLimit = 2,
+						PermitLimit = 5,
 						Window = TimeSpan.FromSeconds(20)
 					}
 				)
@@ -171,7 +171,7 @@ public static class DependencyInjection
 					partitionKey: httpContext.User.GetUserId(),
 					factory: _ => new FixedWindowRateLimiterOptions
 					{
-						PermitLimit = 2,
+						PermitLimit = 5,
 						Window = TimeSpan.FromSeconds(20)
 					}
 				)

@@ -9,11 +9,11 @@ public class RoleService : IRoleService
 		_context = context;
 	}
 
-	public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool? includeDisabled = false, CancellationToken cancellation = default) =>
+	public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool? includeDisabled = false, CancellationToken cancellationToken = default) =>
 		await _roleManager.Roles
 			 .Where(x => !x.IsDefault && (!x.IsDeleted || (includeDisabled.HasValue && includeDisabled.Value)))
 			 .ProjectToType<RoleResponse>()
-			 .ToListAsync(cancellation);
+			 .ToListAsync(cancellationToken);
 
 
 	public async Task<Result<RoleResponse>> GetAsync(string Id)

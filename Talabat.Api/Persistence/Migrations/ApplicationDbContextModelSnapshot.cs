@@ -221,6 +221,9 @@ namespace Talabat.Api.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("IsDisabled")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -280,6 +283,7 @@ namespace Talabat.Api.Persistence.Migrations
                             Email = "admin@talabat.com",
                             EmailConfirmed = true,
                             FirstName = "Talabat",
+                            IsDisabled = false,
                             LastName = "Admin",
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@TALABAT.COM",
@@ -312,7 +316,7 @@ namespace Talabat.Api.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Carts", (string)null);
+                    b.ToTable("Carts");
                 });
 
             modelBuilder.Entity("Talabat.Api.Entities.CartItem", b =>
@@ -344,7 +348,7 @@ namespace Talabat.Api.Persistence.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("Talabat.Api.Entities.Order", b =>
@@ -378,7 +382,7 @@ namespace Talabat.Api.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
                 });
 
             modelBuilder.Entity("Talabat.Api.Entities.OrderItem", b =>
@@ -412,7 +416,7 @@ namespace Talabat.Api.Persistence.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("Talabat.Api.Entities.Payment", b =>
@@ -457,7 +461,7 @@ namespace Talabat.Api.Persistence.Migrations
                     b.HasIndex("TransactionId")
                         .IsUnique();
 
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("Talabat.Api.Entities.Product", b =>
@@ -519,7 +523,7 @@ namespace Talabat.Api.Persistence.Migrations
                     b.HasIndex("StoreId", "Name")
                         .IsUnique();
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("Talabat.Api.Entities.Store", b =>
@@ -582,7 +586,7 @@ namespace Talabat.Api.Persistence.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("Stores", (string)null);
+                    b.ToTable("Stores");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
