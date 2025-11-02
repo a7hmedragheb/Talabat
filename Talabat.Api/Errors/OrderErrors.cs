@@ -1,6 +1,6 @@
 ﻿namespace Talabat.Api.Errors;
 
-public class OrderErrors
+public record OrderErrors
 {
 	public static readonly Error OrderNotFound =
 	  new("Order.NotFound", "No order was found with the given ID", StatusCodes.Status404NotFound);

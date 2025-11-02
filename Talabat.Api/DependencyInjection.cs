@@ -45,6 +45,7 @@ public static class DependencyInjection
 		services.AddScoped<IOrderService, OrderService>();
 		services.AddScoped<IPaymentService, PaymentService>();
 		services.AddScoped<IUserService, UserService>();
+		services.AddScoped<IRoleService, RoleService>();
 
 
 		services.AddExceptionHandler<GlobalExceptionHandler>();
