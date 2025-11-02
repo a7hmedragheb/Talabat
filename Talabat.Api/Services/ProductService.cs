@@ -14,7 +14,7 @@ public class ProductService : IProductService
 		_context = context;
 		_hybridCache = hybridCache;
 	}
-
+	 
 	public async Task<Result<IEnumerable<ProductResponse>>> GetAllAsync(int storeId, CancellationToken cancellationToken = default)
 	{
 		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
@@ -57,8 +57,13 @@ public class ProductService : IProductService
 			: Result.Failure<ProductResponse>(ProductErrors.ProductNotFound);
 	}
 
-	public async Task<Result<ProductResponse>> AddAsync(int storeId, ProductRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result<ProductResponse>> AddAsync(string OwnerId, int storeId, ProductRequest request, CancellationToken cancellationToken = default)
 	{
+		var isStoreOwner = await ValidateStoreOwnerAsync(storeId, OwnerId, cancellationToken);
+
+		if (!isStoreOwner)
+			return Result.Failure<ProductResponse>(StoreErrors.Forbidden);
+
 		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
 
 		if (!storeIsExists)
@@ -83,8 +88,13 @@ public class ProductService : IProductService
 		return Result.Success(response);
 	}
 
-	public async Task<Result> UpdateAsync(int storeId, int id, ProductRequest request, CancellationToken cancellationToken = default)
+	public async Task<Result> UpdateAsync(string OwnerId, int storeId, int id, ProductRequest request, CancellationToken cancellationToken = default)
 	{
+		var isStoreOwner = await ValidateStoreOwnerAsync(storeId, OwnerId, cancellationToken);
+
+		if (!isStoreOwner)
+			return Result.Failure<ProductResponse>(StoreErrors.Forbidden);
+
 		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
 
 		if (!storeIsExists)
@@ -117,8 +127,13 @@ public class ProductService : IProductService
 		return Result.Success();
 	}
 
-	public async Task<Result> DeleteAsync(int storeId, int id, CancellationToken cancellationToken = default)
+	public async Task<Result> DeleteAsync(string OwnerId, int storeId, int id, CancellationToken cancellationToken = default)
 	{
+		var isStoreOwner = await ValidateStoreOwnerAsync(storeId, OwnerId, cancellationToken);
+
+		if (!isStoreOwner)
+			return Result.Failure<ProductResponse>(StoreErrors.Forbidden);
+
 		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
 
 		if (!storeIsExists)
@@ -138,8 +153,13 @@ public class ProductService : IProductService
 		return Result.Success();
 	}
 
-	public async Task<Result> ToggleStatusAsync(int storeId, int id, CancellationToken cancellationToken = default)
+	public async Task<Result> ToggleStatusAsync(string OwnerId, int storeId, int id, CancellationToken cancellationToken = default)
 	{
+		var isStoreOwner = await ValidateStoreOwnerAsync(storeId, OwnerId, cancellationToken);
+
+		if (!isStoreOwner)
+			return Result.Failure<ProductResponse>(StoreErrors.Forbidden);
+
 		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);
 
 		if (!storeIsExists)
@@ -162,5 +182,10 @@ public class ProductService : IProductService
 	private async Task<bool> ValidateStoreExistsAsync(int storeId, CancellationToken cancellationToken)
 	{
 		return await _context.Stores.AnyAsync(x => x.Id == storeId, cancellationToken);
+	}
+
+	private async Task<bool> ValidateStoreOwnerAsync(int storeId, string OwnerId, CancellationToken cancellationToken)
+	{
+		return await _context.Stores.AnyAsync(x => x.Id == storeId && x.OwnerId == OwnerId, cancellationToken);
 	}
 }

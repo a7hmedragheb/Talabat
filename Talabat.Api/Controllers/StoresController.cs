@@ -55,22 +55,33 @@ public class StoresController : ControllerBase
 		return result.IsSuccess ? Ok(result.Value) : result.ToProblem();
 	}
 
-	[HttpPost("")]
-	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Admin.Name}")]
-	public async Task<IActionResult> Add([FromBody] StoreRequest request, CancellationToken cancellationToken)
+	[HttpPost("AddByOwner")]
+	[Authorize(Roles = DefaultRoles.Owner.Name)]
+	public async Task<IActionResult> AddByOwner([FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
+		var OwnerId = User.GetUserId()!;
 
-		var result = await _storeService.AddAsync(request, cancellationToken);
+		var result = await _storeService.AddByOwnerAsync(OwnerId, request, cancellationToken);
 
 		return result.IsSuccess ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value) : result.ToProblem();
 	}
 
+	[HttpPost("AddByAdmin")]
+	[Authorize(Roles = DefaultRoles.Admin.Name)]
+	public async Task<IActionResult> AddByAdmin([FromBody] AddStoreRequestByAdmin request, CancellationToken cancellationToken)
+	{
+		var result = await _storeService.AddByAdminAsync(request, cancellationToken);
+
+		return result.IsSuccess ? CreatedAtAction(nameof(Get), new { id = result.Value.Id }, result.Value) : result.ToProblem();
+	}
 
 	[HttpPut("{id}")]
 	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Admin.Name}")]
 	public async Task<IActionResult> Update([FromRoute] int id, [FromBody] StoreRequest request, CancellationToken cancellationToken)
 	{
-		var result = await _storeService.UpdateAsync(id, request, cancellationToken);
+		var OwnerId = User.GetUserId()!;
+
+		var result = await _storeService.UpdateAsync(OwnerId, id, request, cancellationToken);
 
 		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}

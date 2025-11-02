@@ -12,7 +12,7 @@ public class OrdersController : ControllerBase
 	}
 
 	[HttpGet("")]
-	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]
+	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]	// TODO Check
 	public async Task<IActionResult> GetOrders(CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
@@ -34,7 +34,7 @@ public class OrdersController : ControllerBase
 	}
 
 	[HttpPut("{orderId}/status")]
-	[Authorize(Roles = DefaultRoles.Owner.Name)]
+	[Authorize(Roles = DefaultRoles.Owner.Name)] // TODO Check
 	public async Task<IActionResult> UpdateOrderStatus([FromRoute] int orderId, [FromBody] UpdateOrderStatusRequest request, CancellationToken cancellationToken)
 	{
 		var result = await _orderService.UpdateOrderStatusAsync(orderId, request.Status, cancellationToken);

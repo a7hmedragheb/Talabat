@@ -34,7 +34,9 @@ public class ProductsController : ControllerBase
 	[Authorize(Roles = DefaultRoles.Owner.Name)]
 	public async Task<IActionResult> Add([FromRoute] int storeId, [FromBody] ProductRequest request, CancellationToken cancellationToken)
 	{
-		var result = await _productService.AddAsync(storeId, request, cancellationToken);
+		string ownerId = User.GetUserId()!;
+
+		var result = await _productService.AddAsync(ownerId, storeId, request, cancellationToken);
 
 		return result.IsSuccess ? CreatedAtAction(nameof(Get), new { storeId, id = result.Value.Id }, result.Value) : result.ToProblem();
 	}
@@ -43,7 +45,9 @@ public class ProductsController : ControllerBase
 	[Authorize(Roles = DefaultRoles.Owner.Name)]
 	public async Task<IActionResult> Update([FromRoute] int storeId, [FromRoute] int id, [FromBody] ProductRequest request, CancellationToken cancellationToken)
 	{
-		var result = await _productService.UpdateAsync(storeId, id, request, cancellationToken);
+		string ownerId = User.GetUserId()!;
+
+		var result = await _productService.UpdateAsync(ownerId, storeId, id, request, cancellationToken);
 
 		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
@@ -52,7 +56,9 @@ public class ProductsController : ControllerBase
 	[Authorize(Roles = DefaultRoles.Owner.Name)]
 	public async Task<IActionResult> ToggleStatus([FromRoute] int storeId, [FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var result = await _productService.ToggleStatusAsync(storeId, id, cancellationToken);
+		string ownerId = User.GetUserId()!;
+
+		var result = await _productService.ToggleStatusAsync(ownerId, storeId, id, cancellationToken);
 
 		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}
@@ -61,7 +67,9 @@ public class ProductsController : ControllerBase
 	[Authorize(Roles = DefaultRoles.Owner.Name)]
 	public async Task<IActionResult> Delete([FromRoute] int storeId, [FromRoute] int id, CancellationToken cancellationToken)
 	{
-		var result = await _productService.DeleteAsync(storeId, id, cancellationToken);
+		string ownerId = User.GetUserId()!;
+
+		var result = await _productService.DeleteAsync(ownerId, storeId, id, cancellationToken);
 
 		return result.IsSuccess ? NoContent() : result.ToProblem();
 	}

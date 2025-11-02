@@ -2,7 +2,6 @@
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
 public class CartItemsController : ControllerBase
 {
 	private readonly ICartItemService _cartItemService;
