@@ -7,4 +7,7 @@ public record StoreErrors
 
 	public static readonly Error DuplicatedStoreName =
 		new("Store.DuplicatedName", "Another Store with the same Name is already exists", StatusCodes.Status409Conflict);
+
+	public static readonly Error Forbidden =
+		new("Store.Forbidden", "You are not allowed to access this store.", StatusCodes.Status403Forbidden);
 }

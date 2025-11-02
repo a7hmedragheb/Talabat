@@ -1,10 +1,11 @@
-﻿using MapsterMapper;
+﻿using Asp.Versioning;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 using System.Reflection;
 using System.Text;
+using System.Threading.RateLimiting;
 
 namespace Talabat.Api;
 public static class DependencyInjection
@@ -43,6 +44,8 @@ public static class DependencyInjection
 		services.AddScoped<ICartItemService, CartItemService>();
 		services.AddScoped<IOrderService, OrderService>();
 		services.AddScoped<IPaymentService, PaymentService>();
+		services.AddScoped<IUserService, UserService>();
+		services.AddScoped<IRoleService, RoleService>();
 
 
 		services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -56,6 +59,22 @@ public static class DependencyInjection
 
 		services.AddHealthChecks()
 			.AddSqlServer(name: "database", connectionString: configuration.GetConnectionString("DefaultConnection")!);
+
+		services.AddRateLimitingConfig();
+
+		services.AddApiVersioning(options =>
+		{
+			options.DefaultApiVersion = new ApiVersion(1);
+			options.AssumeDefaultVersionWhenUnspecified = true;
+			options.ReportApiVersions = true;
+			options.ApiVersionReader = new HeaderApiVersionReader("x-api-version");
+		})
+		.AddApiExplorer(options =>
+		{
+			options.GroupNameFormat = "'v'V";
+			options.SubstituteApiVersionInUrl = true;
+		});
+
 
 		return services;
 	}
@@ -86,7 +105,7 @@ public static class DependencyInjection
 
 	private static IServiceCollection AddAuthConfig(this IServiceCollection services, IConfiguration configuration)
 	{
-		services.AddIdentity<ApplicationUser, IdentityRole>()
+		services.AddIdentity<ApplicationUser, ApplicationRole>()
 			.AddEntityFrameworkStores<ApplicationDbContext>();
 
 		services.AddSingleton<IJwtProvider, JwtProvider>();
@@ -118,6 +137,55 @@ public static class DependencyInjection
 			};
 		});
 
+		services.Configure<IdentityOptions>(options =>
+		{
+			options.Password.RequiredLength = 8;
+			//options.SignIn.RequireConfirmedEmail = true;
+			options.User.RequireUniqueEmail = true;
+		});
+
 		return services;
 	}
+
+	private static IServiceCollection AddRateLimitingConfig(this IServiceCollection services)
+	{
+		services.AddRateLimiter(rateLimiterOptions =>
+		{
+			rateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+			rateLimiterOptions.AddPolicy(RateLimiters.IpLimiter, httpContext =>
+				RateLimitPartition.GetFixedWindowLimiter(
+
+					partitionKey: httpContext.Connection.RemoteIpAddress?.ToString(),
+					factory: _ => new FixedWindowRateLimiterOptions
+					{
+						PermitLimit = 5,
+						Window = TimeSpan.FromSeconds(20)
+					}
+				)
+			);
+
+			rateLimiterOptions.AddPolicy(RateLimiters.UserLimiter, httpContext =>
+				RateLimitPartition.GetFixedWindowLimiter(
+
+					partitionKey: httpContext.User.GetUserId(),
+					factory: _ => new FixedWindowRateLimiterOptions
+					{
+						PermitLimit = 5,
+						Window = TimeSpan.FromSeconds(20)
+					}
+				)
+			);
+
+			rateLimiterOptions.AddConcurrencyLimiter(RateLimiters.Concurrency, options =>
+			{
+				options.PermitLimit = 1000;
+				options.QueueLimit = 100;
+				options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+			});
+		});
+
+		return services;
+	}
+
 }

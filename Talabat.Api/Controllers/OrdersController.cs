@@ -2,7 +2,7 @@
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
+[EnableRateLimiting(RateLimiters.Concurrency)]
 public class OrdersController : ControllerBase
 {
 	private readonly IOrderService _orderService;
@@ -12,6 +12,7 @@ public class OrdersController : ControllerBase
 	}
 
 	[HttpGet("")]
+	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]	// TODO Check
 	public async Task<IActionResult> GetOrders(CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
@@ -22,6 +23,7 @@ public class OrdersController : ControllerBase
 	}
 
 	[HttpPost("")]
+	[Authorize(Roles = DefaultRoles.Member.Name)]
 	public async Task<IActionResult> CreateOrder(CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();
@@ -32,6 +34,7 @@ public class OrdersController : ControllerBase
 	}
 
 	[HttpPut("{orderId}/status")]
+	[Authorize(Roles = DefaultRoles.Owner.Name)] // TODO Check
 	public async Task<IActionResult> UpdateOrderStatus([FromRoute] int orderId, [FromBody] UpdateOrderStatusRequest request, CancellationToken cancellationToken)
 	{
 		var result = await _orderService.UpdateOrderStatusAsync(orderId, request.Status, cancellationToken);

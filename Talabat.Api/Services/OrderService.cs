@@ -23,7 +23,7 @@ public class OrderService : IOrderService
 			   order.Status.ToString(),
 			   order.TotalPrice,
 			   order.IsPaid,
-			   order.PaidAt.HasValue ? DateOnly.FromDateTime(order.PaidAt.Value) : (DateOnly?)null, 
+			   order.PaidAt.HasValue ? DateOnly.FromDateTime(order.PaidAt.Value) : (DateOnly?)null,
 			   order.Items.Select(item => new OrderItemResponse(
 				   item.ProductId,
 				   item.Product.Name,

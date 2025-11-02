@@ -2,10 +2,11 @@
 
 [Route("[controller]")]
 [ApiController]
+[EnableRateLimiting(RateLimiters.IpLimiter)]
 public class AuthController : ControllerBase
 {
 	private readonly IAuthService _authorService;
-	private ILogger<AuthController> _logger;
+	private readonly ILogger<AuthController> _logger;
 	public AuthController(IAuthService authorService, ILogger<AuthController> logger)
 	{
 		_authorService = authorService;
@@ -34,6 +35,14 @@ public class AuthController : ControllerBase
 	public async Task<IActionResult> RevokeRefreshTokenAsync([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
 	{
 		var result = await _authorService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
+
+		return result.IsSuccess ? Ok() : result.ToProblem();
+	}
+
+	[HttpPost("register")]
+	public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
+	{
+		var result = await _authorService.RegisterAsync(request, cancellationToken);
 
 		return result.IsSuccess ? Ok() : result.ToProblem();
 	}

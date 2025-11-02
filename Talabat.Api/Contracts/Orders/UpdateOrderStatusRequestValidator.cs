@@ -4,7 +4,7 @@ public class UpdateOrderStatusRequestValidator : AbstractValidator<UpdateOrderSt
 	public UpdateOrderStatusRequestValidator()
 	{
 		RuleFor(x => x.Status)
-		    .IsInEnum()
+			.IsInEnum()
 			.WithMessage($"Status must be one of: {string.Join(", ", Enum.GetNames(typeof(OrderStatus)))}");
 	}
 }

@@ -1,4 +1,5 @@
 ﻿using Stripe;
+
 namespace Talabat.Api.Services;
 
 public class PaymentService : IPaymentService
@@ -35,7 +36,7 @@ public class PaymentService : IPaymentService
 		var options = new PaymentIntentCreateOptions
 		{
 			Amount = amountInCents,
-			Currency = "usd", 
+			Currency = "usd",
 			PaymentMethod = request.PaymentToken,
 			Confirm = true,
 			Description = $"Payment for Order {order.Id}"
@@ -48,7 +49,7 @@ public class PaymentService : IPaymentService
 		{
 			paymentIntent = await paymentIntentService.CreateAsync(options, cancellationToken: cancellationToken);
 		}
-		catch (StripeException ex)
+		catch (StripeException)
 		{
 			return Result.Failure<PayOrderResponse>(PaymentErrors.PaymentFailed);
 		}

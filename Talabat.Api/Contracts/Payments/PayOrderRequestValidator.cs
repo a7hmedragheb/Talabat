@@ -1,6 +1,6 @@
 ﻿namespace Talabat.Api.Contracts;
 
-public class PayOrderRequestValidator : AbstractValidator<PayOrderRequest> 
+public class PayOrderRequestValidator : AbstractValidator<PayOrderRequest>
 {
 	public PayOrderRequestValidator()
 	{

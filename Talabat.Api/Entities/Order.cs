@@ -12,4 +12,3 @@ public class Order
 	public bool IsPaid { get; set; } = false;
 	public DateTime? PaidAt { get; set; }
 }
-	
