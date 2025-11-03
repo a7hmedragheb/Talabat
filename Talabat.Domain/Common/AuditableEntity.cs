@@ -1,4 +1,4 @@
-﻿namespace Talabat.Api.Entities;
+﻿namespace Talabat.Domain.Common;
 
 public class AuditableEntity
 {

@@ -1,4 +1,4 @@
-﻿namespace Talabat.Api.Enums;
+﻿namespace Talabat.Domain.Enums;
 public enum OrderStatus
 {
 	Pending = 0,

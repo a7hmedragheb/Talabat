@@ -10,13 +10,14 @@ global using Microsoft.AspNetCore.Identity;
 global using System.Linq.Dynamic.Core;
 
 
-global using Talabat.Api.Abstractions;
-global using Talabat.Api.Abstractions.Consts;
+global using Talabat.Domain.Consts;
+global using Talabat.Domain.Entities;
+global using Talabat.Domain.Enums;
+global using Talabat.Domain.Common;
 global using Talabat.Api.Authentication;
+global using Talabat.Api.Abstractions;
 global using Talabat.Api.Contracts;
 global using Talabat.Api.Contracts.Common;
-global using Talabat.Api.Entities;
-global using Talabat.Api.Enums;
 global using Talabat.Api.Errors;
 global using Talabat.Api.Extensions;
 global using Talabat.Api.Persistence;

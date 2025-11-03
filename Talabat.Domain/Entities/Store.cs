@@ -1,5 +1,4 @@
-﻿namespace Talabat.Api.Entities;
-
+﻿namespace Talabat.Domain.Entities;
 public class Store : AuditableEntity
 {
 	public int Id { get; set; }

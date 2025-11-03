@@ -1,4 +1,4 @@
-﻿namespace Talabat.Api.Abstractions.Consts;
+﻿namespace Talabat.Domain.Consts;
 
 public class RegexPatterns
 {

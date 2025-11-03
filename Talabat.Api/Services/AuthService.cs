@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 
 namespace Talabat.Api.Services;
 public class AuthService : IAuthService

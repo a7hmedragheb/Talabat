@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Security.Claims;
 
+
 namespace Talabat.Api.Persistence;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor httpContextAccessor) :

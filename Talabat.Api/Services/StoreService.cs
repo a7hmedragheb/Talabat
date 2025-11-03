@@ -1,7 +1,4 @@
-﻿using static Talabat.Api.Abstractions.Consts.DefaultRoles;
-
-namespace Talabat.Api.Services;
-
+﻿namespace Talabat.Api.Services;
 public class StoreService : IStoreService
 {
 	private readonly ApplicationDbContext _context;

@@ -20,13 +20,13 @@ public class PaymentService : IPaymentService
 		if (order is null)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.OrderNotFound);
 
-		if (order.Status == Enums.OrderStatus.Cancelled)
+		if (order.Status == OrderStatus.Cancelled)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.OrderCancelled);
 
 		if (order.IsPaid)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.AlreadyPaid);
 
-		if (order.Status != Enums.OrderStatus.Pending)
+		if (order.Status != OrderStatus.Pending)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.OrderNotPending);
 
 		var amountDecimal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
@@ -71,7 +71,7 @@ public class PaymentService : IPaymentService
 		{
 			order.IsPaid = true;
 			order.PaidAt = payment.PaidAt;
-			order.Status = Enums.OrderStatus.Confirmed;
+			order.Status = OrderStatus.Confirmed;
 		}
 
 		await _context.SaveChangesAsync(cancellationToken);
