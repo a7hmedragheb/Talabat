@@ -3,7 +3,7 @@ public class MappingConfigurations : IRegister
 {
 	public void Register(TypeAdapterConfig config)
 	{
-		config.NewConfig<Product, ProductResponse>()
+		config.NewConfig<Domain.Entities.Product, ProductResponse>()
 		.Map(dest => dest.UnitPrice, src => src.Price);
 
 		config.NewConfig<(ApplicationUser user, IList<string> roles), UserResponse>()

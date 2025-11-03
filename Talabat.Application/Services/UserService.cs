@@ -1,10 +1,10 @@
 ﻿namespace Talabat.Application.Services;
 public class UserService(UserManager<ApplicationUser> userManager
-	, ApplicationDbContext context,
+	, IApplicationDbContext context,
 	IRoleService roleService) : IUserService
 {
 	private readonly UserManager<ApplicationUser> _userManager = userManager;
-	private readonly ApplicationDbContext _context = context;
+	private readonly IApplicationDbContext _context = context;
 	private readonly IRoleService _roleService = roleService;
 
 	public async Task<IEnumerable<UserResponse>> GetAllAsync(CancellationToken cancellationToken = default) =>

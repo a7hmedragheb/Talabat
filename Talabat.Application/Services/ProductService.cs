@@ -4,12 +4,12 @@ namespace Talabat.Application.Services;
 
 public class ProductService : IProductService
 {
-	private readonly ApplicationDbContext _context;
+	private readonly IApplicationDbContext _context;
 	private readonly HybridCache _hybridCache;
 
 	private const string _cachePrefix = "availableProducts";
 
-	public ProductService(ApplicationDbContext context, HybridCache hybridCache)
+	public ProductService(IApplicationDbContext context, HybridCache hybridCache)
 	{
 		_context = context;
 		_hybridCache = hybridCache;
@@ -75,7 +75,7 @@ public class ProductService : IProductService
 		if (isExistingProductName)
 			return Result.Failure<ProductResponse>(ProductErrors.DuplicatedProductName);
 
-		var product = request.Adapt<Product>();
+		var product = request.Adapt<Domain.Entities.Product>();
 		product.StoreId = storeId;
 
 		await _context.Products.AddAsync(product, cancellationToken);

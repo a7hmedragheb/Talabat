@@ -4,8 +4,8 @@ namespace Talabat.Application.Services;
 public class RoleService : IRoleService
 {
 	private readonly RoleManager<ApplicationRole> _roleManager;
-	private readonly ApplicationDbContext _context;
-	public RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDbContext context)
+	private readonly IApplicationDbContext _context;
+	public RoleService(RoleManager<ApplicationRole> roleManager, IApplicationDbContext context)
 	{
 		_roleManager = roleManager;
 		_context = context;

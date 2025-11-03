@@ -1,9 +1,11 @@
-﻿namespace Talabat.Application.Services;
+﻿using System.Linq.Dynamic.Core;
+
+namespace Talabat.Application.Services;
 public class StoreService : IStoreService
 {
-	private readonly ApplicationDbContext _context;
+	private readonly IApplicationDbContext _context;
 	private readonly IHttpContextAccessor _httpContextAccessor;
-	public StoreService(ApplicationDbContext context, IHttpContextAccessor httpContextAccessor)
+	public StoreService(IApplicationDbContext context, IHttpContextAccessor httpContextAccessor)
 	{
 		_context = context;
 		_httpContextAccessor = httpContextAccessor;

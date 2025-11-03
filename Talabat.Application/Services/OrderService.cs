@@ -3,8 +3,8 @@ namespace Talabat.Application.Services;
 
 public class OrderService : IOrderService
 {
-	private readonly ApplicationDbContext _context;
-	public OrderService(ApplicationDbContext context)
+	private readonly IApplicationDbContext _context;
+	public OrderService(IApplicationDbContext context)
 	{
 		_context = context;
 	}

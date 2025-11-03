@@ -2,8 +2,8 @@
 
 public class PaymentService : IPaymentService
 {
-	private readonly ApplicationDbContext _context;
-	public PaymentService(ApplicationDbContext context)
+	private readonly IApplicationDbContext _context;
+	public PaymentService(IApplicationDbContext context)
 	{
 		_context = context;
 	}

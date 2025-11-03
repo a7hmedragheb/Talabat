@@ -1,9 +1,8 @@
 ﻿namespace Talabat.Application.Services;
-
 public class CartItemService : ICartItemService
 {
-	private readonly ApplicationDbContext _context;
-	public CartItemService(ApplicationDbContext context)
+	private readonly IApplicationDbContext _context;
+	public CartItemService(IApplicationDbContext context)
 	{
 		_context = context;
 	}
