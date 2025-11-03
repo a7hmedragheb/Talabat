@@ -12,7 +12,7 @@ public class OrdersController : ControllerBase
 	}
 
 	[HttpGet("")]
-	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]	// TODO Check
+	[Authorize(Roles = $"{DefaultRoles.Owner.Name},{DefaultRoles.Member.Name}")]    // TODO Check
 	public async Task<IActionResult> GetOrders(CancellationToken cancellationToken)
 	{
 		var userId = User.GetUserId();

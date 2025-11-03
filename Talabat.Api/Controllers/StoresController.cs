@@ -1,4 +1,5 @@
 ﻿using Asp.Versioning;
+using Talabat.Application.Common.Models;
 
 namespace Talabat.Api.Controllers;
 
