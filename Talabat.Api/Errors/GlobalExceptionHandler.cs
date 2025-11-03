@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 
 namespace Talabat.Api.Errors;
-
 public class GlobalExceptionHandler : IExceptionHandler
 {
 	private readonly ILogger<GlobalExceptionHandler> _logger;

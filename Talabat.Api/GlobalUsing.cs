@@ -15,11 +15,12 @@ global using Talabat.Domain.Entities;
 global using Talabat.Domain.Enums;
 global using Talabat.Domain.Common;
 global using Talabat.Api.Authentication;
-global using Talabat.Api.Abstractions;
-global using Talabat.Api.Contracts;
-global using Talabat.Api.Contracts.Common;
-global using Talabat.Api.Errors;
+global using Talabat.Application.Common.Results;
+
+global using Talabat.Api.Results;
+global using Talabat.Application.Contracts;
+global using Talabat.Application.Common.Errors;
 global using Talabat.Api.Extensions;
 global using Talabat.Api.Persistence;
-global using Talabat.Api.Services;
+global using Talabat.Application.Services;
 
