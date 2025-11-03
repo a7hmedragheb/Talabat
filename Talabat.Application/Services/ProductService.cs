@@ -14,7 +14,7 @@ public class ProductService : IProductService
 		_context = context;
 		_hybridCache = hybridCache;
 	}
-	 
+
 	public async Task<Result<IEnumerable<ProductResponse>>> GetAllAsync(int storeId, CancellationToken cancellationToken = default)
 	{
 		var storeIsExists = await ValidateStoreExistsAsync(storeId, cancellationToken);

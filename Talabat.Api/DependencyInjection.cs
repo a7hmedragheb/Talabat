@@ -1,16 +1,13 @@
 ﻿using Asp.Versioning;
-using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
-using System.Reflection;
 using System.Text;
 using System.Threading.RateLimiting;
 
 namespace Talabat.Api;
 public static class DependencyInjection
 {
-	public static IServiceCollection AddDependencies(this IServiceCollection services, IConfiguration configuration)
+	public static IServiceCollection AddWebServices(this IServiceCollection services, IConfiguration configuration)
 	{
 		services.AddControllers();
 
@@ -34,20 +31,9 @@ public static class DependencyInjection
 			options.UseSqlServer(connectionString));
 
 		services.AddOpenApiConfig();
-		services.AddMapsterConfig();
-		services.AddFluentValidationConfig();
-
-		services.AddScoped<IAuthService, AuthService>();
-		services.AddScoped<IStoreService, StoreService>();
-		services.AddScoped<IProductService, ProductService>();
-		services.AddScoped<ICartService, CartService>();
-		services.AddScoped<ICartItemService, CartItemService>();
-		services.AddScoped<IOrderService, OrderService>();
-		services.AddScoped<IPaymentService, PaymentService>();
-		services.AddScoped<IUserService, UserService>();
-		services.AddScoped<IRoleService, RoleService>();
 
 		services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
+
 
 		services.AddExceptionHandler<GlobalExceptionHandler>();
 		services.AddProblemDetails();
@@ -83,24 +69,6 @@ public static class DependencyInjection
 	private static IServiceCollection AddOpenApiConfig(this IServiceCollection services)
 	{
 		services.AddOpenApi();
-		return services;
-	}
-
-	private static IServiceCollection AddMapsterConfig(this IServiceCollection services)
-	{
-		//add Mapster
-		var mappingCong = TypeAdapterConfig.GlobalSettings;
-		mappingCong.Scan(Assembly.GetExecutingAssembly());
-
-		services.AddSingleton<IMapper>(new Mapper(mappingCong));
-
-		return services;
-	}
-
-	private static IServiceCollection AddFluentValidationConfig(this IServiceCollection services)
-	{
-		services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-		services.AddFluentValidationAutoValidation();
 		return services;
 	}
 

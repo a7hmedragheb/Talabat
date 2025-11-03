@@ -8,6 +8,6 @@ public class Store : AuditableEntity
 	public string PhoneNumber { get; set; } = string.Empty;
 	public bool IsActive { get; set; } = true;
 	public string Category { get; set; } = string.Empty;
-	public string OwnerId { get; set; } = string.Empty; 
+	public string OwnerId { get; set; } = string.Empty;
 	public ICollection<Product> Products { get; set; } = [];
 }

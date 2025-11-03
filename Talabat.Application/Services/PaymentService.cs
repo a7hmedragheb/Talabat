@@ -22,7 +22,7 @@ public class PaymentService : IPaymentService
 
 		if (order.IsPaid)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.AlreadyPaid);
-		
+
 		if (order.Status != OrderStatus.Pending)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.OrderNotPending);
 
