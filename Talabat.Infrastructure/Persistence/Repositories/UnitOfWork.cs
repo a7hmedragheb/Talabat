@@ -1,6 +1,4 @@
-﻿using Talabat.Application.Common.Interfaces.Repositories;
-
-namespace Talabat.Infrastructure.Repositories;
+﻿namespace Talabat.Infrastructure.Persistence.Repositories;
 public class UnitOfWork : IUnitOfWork
 {
 	private readonly ApplicationDbContext _context;

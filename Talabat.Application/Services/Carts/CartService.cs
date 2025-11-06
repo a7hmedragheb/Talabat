@@ -11,12 +11,6 @@ public class CartService : ICartService
 	{
 		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: true, cancellationToken);
 
-		//var cart = await _context.Carts
-		//	.Include(c => c.Items)
-		//	.ThenInclude(i => i.Product)
-		//	.AsNoTracking()
-		//	.SingleOrDefaultAsync(c => c.UserId == userId, cancellationToken);
-
 		if (cart is null)
 			return Result.Failure<CartResponse>(CartErrors.CartNotFound);
 
@@ -39,9 +33,6 @@ public class CartService : ICartService
 
 	public async Task<Result<CartResponse>> AddToCartAsync(string userId, AddToCartRequest request, CancellationToken cancellationToken)
 	{
-		//var product = await _context.Products //TODO
-		//	.FirstOrDefaultAsync(p => p.Id == request.ProductId && p.IsActive, cancellationToken);
-
 		var product = await _unitOfWork.Products.GetActiveProductByIdAsync(request.ProductId, cancellationToken);
 
 		if (product is null)
@@ -51,10 +42,6 @@ public class CartService : ICartService
 		if (product.Quantity < request.Quantity)
 			return Result.Failure<CartResponse>(ItemErrors.NotEnoughStock);
 
-
-		//var cart = await _context.Carts
-		//	.Include(c => c.Items)
-		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
 		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
 
 
@@ -96,11 +83,6 @@ public class CartService : ICartService
 
 	public async Task<Result> RemoveItemAsync(string userId, int itemId, CancellationToken cancellationToken)
 	{
-		//var cart = await _context.Carts
-		//	.Include(c => c.Items)
-		//	.ThenInclude(i => i.Product)
-		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
-
 		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
 
 		if (cart is null)
@@ -127,11 +109,6 @@ public class CartService : ICartService
 
 	public async Task<Result> ClearCartAsync(string userId, CancellationToken cancellationToken)
 	{
-		//var cart = await _context.Carts
-		//	.Include(c => c.Items)
-		//	.ThenInclude(i => i.Product)
-		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
-
 		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
 
 		if (cart is null)

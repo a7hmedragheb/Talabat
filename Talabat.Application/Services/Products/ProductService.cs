@@ -40,7 +40,7 @@ public class ProductService : IProductService
 		);
 
 
-		return Result.Success<IEnumerable<ProductResponse>>(response);
+		return Result.Success(response);
 	}
 
 	public async Task<Result<ProductResponse>> GetAsync(int storeId, int id, CancellationToken cancellationToken = default)

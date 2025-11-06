@@ -1,10 +1,7 @@
-﻿using Talabat.Application.Common.Interfaces.Repositories;
-
-namespace Talabat.Infrastructure.Repositories;
+﻿namespace Talabat.Infrastructure.Persistence.Repositories;
 public class UserRepository : IUserRepository
 {
 	private readonly UserManager<ApplicationUser> _userManager;
-
 	public UserRepository(UserManager<ApplicationUser> userManager)
 	{
 		_userManager = userManager;

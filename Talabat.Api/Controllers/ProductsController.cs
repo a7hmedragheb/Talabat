@@ -8,7 +8,7 @@ public class ProductsController : ControllerBase
 	public ProductsController(IProductService productService)
 	{
 		_productService = productService;
-	}	
+	}
 
 	[HttpGet("")]
 	[EnableRateLimiting(RateLimiters.Concurrency)]

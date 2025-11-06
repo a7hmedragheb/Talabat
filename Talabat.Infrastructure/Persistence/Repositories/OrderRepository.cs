@@ -1,13 +1,7 @@
-﻿using Talabat.Application.Common.Interfaces.Repositories;
-
-namespace Talabat.Infrastructure.Repositories;
+﻿namespace Talabat.Infrastructure.Persistence.Repositories;
 public class OrderRepository : GenericRepository<Order>, IOrderRepository
 {
-	private new readonly ApplicationDbContext _context;
-	public OrderRepository(ApplicationDbContext context) : base(context)
-	{
-		_context = context;
-	}
+	public OrderRepository(ApplicationDbContext context) : base(context) { }
 
 	public async Task<IEnumerable<Order>> GetUserOrdersAsync(string userId, CancellationToken cancellationToken = default)
 	{

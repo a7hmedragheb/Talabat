@@ -1,6 +1,4 @@
-﻿using Talabat.Application.Common.Interfaces;
-
-namespace Talabat.Application.Services;
+﻿namespace Talabat.Application.Services;
 
 public class PaymentService : IPaymentService
 {
@@ -12,10 +10,6 @@ public class PaymentService : IPaymentService
 
 	public async Task<Result<PayOrderResponse>> PayOrderAsync(int orderId, PayOrderRequest request, CancellationToken cancellationToken)
 	{
-		//var order = await _context.Orders
-		// .Include(o => o.Items)
-		// .SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
-
 		var order = await _unitOfWork.Orders.GetOrderWithItemsAsync(orderId, cancellationToken);
 
 		if (order is null)

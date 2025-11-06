@@ -1,7 +1,6 @@
 ﻿using System.Linq.Expressions;
-using Talabat.Application.Common.Interfaces.Repositories;
 
-namespace Talabat.Infrastructure.Repositories;
+namespace Talabat.Infrastructure.Persistence.Repositories;
 public class GenericRepository<T> : IGenericRepository<T> where T : class
 {
 	protected readonly ApplicationDbContext _context;

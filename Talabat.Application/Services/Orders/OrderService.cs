@@ -10,13 +10,6 @@ public class OrderService : IOrderService
 
 	public async Task<Result<IEnumerable<UserOrdersResponse>>> GetUserOrdersAsync(string userId, CancellationToken cancellationToken)
 	{
-		//var orders = await _context.Orders
-		//	  .Include(o => o.Items)
-		//	  .ThenInclude(i => i.Product)
-		//	  .Where(o => o.UserId == userId)
-		//	  .AsNoTracking()
-		//	  .ToListAsync(cancellationToken);
-
 		var orders = await _unitOfWork.Orders.GetUserOrdersAsync(userId, cancellationToken);
 
 		var response = orders.Select(order => new UserOrdersResponse(
@@ -25,7 +18,7 @@ public class OrderService : IOrderService
 			   order.Status.ToString(),
 			   order.TotalPrice,
 			   order.IsPaid,
-			   order.PaidAt.HasValue ? DateOnly.FromDateTime(order.PaidAt.Value) : (DateOnly?)null,
+			   order.PaidAt.HasValue ? DateOnly.FromDateTime(order.PaidAt.Value) : null,
 			   order.Items.Select(item => new OrderItemResponse(
 				   item.ProductId,
 				   item.Product.Name,
@@ -40,11 +33,6 @@ public class OrderService : IOrderService
 
 	public async Task<Result<OrderResponse>> CreateOrderAsync(string userId, CancellationToken cancellationToken)
 	{
-		//var cart = await _context.Carts
-		//.Include(c => c.Items)
-		//.ThenInclude(i => i.Product)
-		//.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
-
 		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
 
 		if (cart is null || cart.Items.Count == 0)

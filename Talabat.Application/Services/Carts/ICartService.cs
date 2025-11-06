@@ -1,5 +1,4 @@
 ﻿namespace Talabat.Application.Services;
-
 public interface ICartService
 {
 	Task<Result<CartResponse>> GetUserCartAsync(string userId, CancellationToken cancellationToken);

@@ -1,6 +1,4 @@
-﻿using Talabat.Application.Common.Interfaces.Repositories;
-
-namespace Talabat.Infrastructure.Repositories;
+﻿namespace Talabat.Infrastructure.Persistence.Repositories;
 public class ProductRepository : GenericRepository<Product>, IProductRepository
 {
 	public ProductRepository(ApplicationDbContext context) : base(context) { }

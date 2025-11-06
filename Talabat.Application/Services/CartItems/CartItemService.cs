@@ -1,4 +1,5 @@
 ﻿namespace Talabat.Application.Services;
+
 public class CartItemService : ICartItemService
 {
 	private readonly IUnitOfWork _unitOfWork;
@@ -9,12 +10,6 @@ public class CartItemService : ICartItemService
 
 	public async Task<Result<IEnumerable<CartItemResponse>>> GetAllItemsAsync(string userId, CancellationToken cancellationToken)
 	{
-		//var cart = await _context.Carts
-		//	.Include(c => c.Items)
-		//	.ThenInclude(i => i.Product)
-		//	.AsNoTracking()
-		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
-
 		var Items = await _unitOfWork.CartItems.GetUserItemsAsync(userId, cancellationToken);
 
 		if (Items is null)
@@ -34,11 +29,6 @@ public class CartItemService : ICartItemService
 
 	public async Task<Result<CartItemResponse>> GetItemByIdAsync(string userId, int itemId, CancellationToken cancellationToken)
 	{
-		//var item = await _context.CartItems
-		//	.Include(i => i.Product)
-		//	.Include(i => i.Cart)
-		//	.FirstOrDefaultAsync(i => i.Id == itemId && i.Cart.UserId == userId, cancellationToken);
-
 		var item = await _unitOfWork.CartItems.GetUserItemAsync(userId, itemId, cancellationToken);
 
 		if (item is null)
@@ -58,11 +48,6 @@ public class CartItemService : ICartItemService
 
 	public async Task<Result> UpdateQuantityAsync(string userId, int itemId, int quantity, CancellationToken cancellationToken)
 	{
-		//var item = await _context.CartItems
-		//	.Include(i => i.Cart)
-		//	.Include(i => i.Product)
-		//	.FirstOrDefaultAsync(i => i.Id == itemId && i.Cart.UserId == userId, cancellationToken);
-
 		var item = await _unitOfWork.CartItems.GetUserItemAsync(userId, itemId, cancellationToken);
 
 

@@ -1,14 +1,7 @@
-﻿using System.Threading;
-using Talabat.Application.Common.Interfaces.Repositories;
-
-namespace Talabat.Infrastructure.Repositories;
+﻿namespace Talabat.Infrastructure.Persistence.Repositories;
 public class CartItemRepository : GenericRepository<CartItem>, ICartItemRepository
 {
-	private new readonly ApplicationDbContext _context;
-	public CartItemRepository(ApplicationDbContext context) : base(context)
-	{
-		_context = context;
-	}
+	public CartItemRepository(ApplicationDbContext context) : base(context) { }
 
 	public async Task<CartItem?> GetUserItemAsync(string userId, int itemId, CancellationToken cancellationToken = default)
 	{
