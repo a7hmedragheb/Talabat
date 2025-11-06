@@ -135,7 +135,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.ApplicationRole", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.ApplicationRole", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -197,7 +197,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -296,7 +296,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Cart", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Cart", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -319,7 +319,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("Carts", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.CartItem", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.CartItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -351,7 +351,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("CartItems", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Order", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Order", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -385,7 +385,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("Orders", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.OrderItem", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.OrderItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -419,7 +419,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("OrderItems", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Payment", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Payment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -464,7 +464,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("Payments", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Product", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -526,7 +526,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.ToTable("Products", (string)null);
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Store", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Store", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -595,7 +595,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationRole", null)
+                    b.HasOne("Talabat.Domain.Entities.ApplicationRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -604,7 +604,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", null)
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -613,7 +613,7 @@ namespace Talabat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", null)
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -622,13 +622,13 @@ namespace Talabat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationRole", null)
+                    b.HasOne("Talabat.Domain.Entities.ApplicationRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", null)
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -637,16 +637,16 @@ namespace Talabat.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", null)
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.ApplicationUser", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.ApplicationUser", b =>
                 {
-                    b.OwnsMany("Talabat.Api.Entities.RefreshToken", "RefreshTokens", b1 =>
+                    b.OwnsMany("Talabat.Domain.Entities.RefreshToken", "RefreshTokens", b1 =>
                         {
                             b1.Property<string>("UserId")
                                 .HasColumnType("nvarchar(450)");
@@ -681,9 +681,9 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("RefreshTokens");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Cart", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Cart", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", "User")
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -692,15 +692,15 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.CartItem", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.CartItem", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.Cart", "Cart")
+                    b.HasOne("Talabat.Domain.Entities.Cart", "Cart")
                         .WithMany("Items")
                         .HasForeignKey("CartId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Talabat.Api.Entities.Product", "Product")
+                    b.HasOne("Talabat.Domain.Entities.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -711,9 +711,9 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Order", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Order", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", "User")
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -722,15 +722,15 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.OrderItem", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.OrderItem", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.Order", "Order")
+                    b.HasOne("Talabat.Domain.Entities.Order", "Order")
                         .WithMany("Items")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Talabat.Api.Entities.Product", "Product")
+                    b.HasOne("Talabat.Domain.Entities.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -741,9 +741,9 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Payment", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Payment", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.Order", "Order")
+                    b.HasOne("Talabat.Domain.Entities.Order", "Order")
                         .WithMany()
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -752,21 +752,21 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Product", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Product", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", "CreatedBy")
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Talabat.Api.Entities.Store", "Store")
+                    b.HasOne("Talabat.Domain.Entities.Store", "Store")
                         .WithMany("Products")
                         .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", "UpdatedBy")
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
 
@@ -777,15 +777,15 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("UpdatedBy");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Store", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Store", b =>
                 {
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", "CreatedBy")
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Talabat.Api.Entities.ApplicationUser", "UpdatedBy")
+                    b.HasOne("Talabat.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
 
@@ -794,17 +794,17 @@ namespace Talabat.Infrastructure.Persistence.Migrations
                     b.Navigation("UpdatedBy");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Cart", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Cart", b =>
                 {
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Order", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Order", b =>
                 {
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("Talabat.Api.Entities.Store", b =>
+            modelBuilder.Entity("Talabat.Domain.Entities.Store", b =>
                 {
                     b.Navigation("Products");
                 });
