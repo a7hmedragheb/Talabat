@@ -3,24 +3,23 @@
 namespace Talabat.Application.Services;
 public class StoreService : IStoreService
 {
-	private readonly IApplicationDbContext _context;
-	private readonly IHttpContextAccessor _httpContextAccessor;
-	public StoreService(IApplicationDbContext context, IHttpContextAccessor httpContextAccessor)
+	private readonly IUnitOfWork _unitOfWork;
+	public StoreService(IUnitOfWork unitOfWork)
 	{
-		_context = context;
-		_httpContextAccessor = httpContextAccessor;
+		_unitOfWork = unitOfWork;
 	}
 
 	public async Task<IEnumerable<StoreResponse>> GetAllAsync(CancellationToken cancellationToken = default)
 	{
-		var stores = await _context.Stores.AsNoTracking().ToListAsync(cancellationToken);
+		var stores = await _unitOfWork.Stores.GetAllAsync(true, cancellationToken);
 
 		return stores.Adapt<IEnumerable<StoreResponse>>();
+
 	}
 
 	public async Task<Result<PaginatedList<StoreResponse>>> GetAvailableV1(RequestFilters filters, CancellationToken cancellationToken = default)
 	{
-		var query = _context.Stores
+		var query = _unitOfWork.Stores.Query()
 			.Where(x => x.IsActive);
 
 
@@ -48,7 +47,7 @@ public class StoreService : IStoreService
 
 	public async Task<Result<PaginatedList<StoreResponseV2>>> GetAvailableV2(RequestFilters filters, CancellationToken cancellationToken = default)
 	{
-		var query = _context.Stores
+		var query = _unitOfWork.Stores.Query()
 			.Where(x => x.IsActive);
 
 
@@ -76,7 +75,7 @@ public class StoreService : IStoreService
 
 	public async Task<Result<StoreResponse>> GetAsync(int id, CancellationToken cancellationToken = default)
 	{
-		var store = await _context.Stores.FindAsync(id, cancellationToken);
+		var store = await _unitOfWork.Stores.GetByIdAsync(id, cancellationToken);
 
 		return store is not null
 			? Result.Success(store.Adapt<StoreResponse>())
@@ -85,7 +84,7 @@ public class StoreService : IStoreService
 
 	public async Task<Result<StoreResponse>> AddByOwnerAsync(string OwnerId, StoreRequest request, CancellationToken cancellationToken = default)
 	{
-		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name, cancellationToken);
+		var isExistingStoreName = await _unitOfWork.Stores.AnyAsync(x => x.Name == request.Name, cancellationToken);
 
 		if (isExistingStoreName)
 			return Result.Failure<StoreResponse>(StoreErrors.DuplicatedStoreName);
@@ -93,8 +92,8 @@ public class StoreService : IStoreService
 		var store = request.Adapt<Store>();
 		store.OwnerId = OwnerId;
 
-		await _context.Stores.AddAsync(store, cancellationToken);
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.Stores.AddAsync(store, cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		var storeResponse = store.Adapt<StoreResponse>();
 
@@ -103,18 +102,20 @@ public class StoreService : IStoreService
 
 	public async Task<Result<StoreResponse>> AddByAdminAsync(AddStoreRequestByAdmin request, CancellationToken cancellationToken = default)
 	{
-		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name, cancellationToken);
+		var isExistingStoreName = await _unitOfWork.Stores.AnyAsync(x => x.Name == request.Name, cancellationToken);
 
 		if (isExistingStoreName)
 			return Result.Failure<StoreResponse>(StoreErrors.DuplicatedStoreName);
 
-		if (await _context.Users.FindAsync(request.OwnerId, cancellationToken) is null)
+		var ownerExists = await _unitOfWork.Users.ExistsAsync(request.OwnerId, cancellationToken);
+
+		if (!ownerExists)
 			return Result.Failure<StoreResponse>(UserErrors.UserNotFound);
 
 		var store = request.Adapt<Store>();
 
-		await _context.Stores.AddAsync(store, cancellationToken);
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.Stores.AddAsync(store, cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		var storeResponse = store.Adapt<StoreResponse>();
 
@@ -123,48 +124,48 @@ public class StoreService : IStoreService
 
 	public async Task<Result> UpdateAsync(string OwnerId, int id, StoreRequest request, CancellationToken cancellationToken = default)
 	{
-		if (await _context.Stores.FindAsync(id, cancellationToken) is not { } currentStore)
+		if (await _unitOfWork.Stores.GetByIdAsync(id, cancellationToken) is not { } currentStore)
 			return Result.Failure(StoreErrors.StoreNotFound);
 
 		if (OwnerId != currentStore.OwnerId)
 			return Result.Failure(StoreErrors.Forbidden);
 
-		var isExistingStoreName = await _context.Stores.AnyAsync(x => x.Name == request.Name && x.Id != id, cancellationToken);
+		var isExistingStoreName = await _unitOfWork.Stores.AnyAsync(x => x.Name == request.Name && x.Id != id, cancellationToken);
 
 		if (isExistingStoreName)
 			return Result.Failure<StoreResponse>(StoreErrors.DuplicatedStoreName);
 
 		currentStore = request.Adapt(currentStore);
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();
 	}
 
 	public async Task<Result> DeleteAsync(int id, CancellationToken cancellationToken = default)
 	{
-		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
+		var currentStore = await _unitOfWork.Stores.GetByIdAsync(id, cancellationToken);
 
 		if (currentStore is null)
 			return Result.Failure(StoreErrors.StoreNotFound);
 
 		currentStore.IsActive = false;
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();
 	}
 
 	public async Task<Result> ToggleStatusAsync(int id, CancellationToken cancellationToken = default)
 	{
-		var currentStore = await _context.Stores.FindAsync(id, cancellationToken);
+		var currentStore = await _unitOfWork.Stores.GetByIdAsync(id, cancellationToken);
 
 		if (currentStore is null)
 			return Result.Failure(StoreErrors.StoreNotFound);
 
 		currentStore.IsActive = !currentStore.IsActive;
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();
 	}

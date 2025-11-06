@@ -157,10 +157,6 @@ public class UserService(UserManager<ApplicationUser> userManager
 
 	public async Task<Result> UpdateProfileAsync(string userId, UpdateProfileRequest request)
 	{
-		//	var user = await _userManager.FindByIdAsync(userId);
-		//	user = request.Adapt(user);
-		//	await _userManager.UpdateAsync(user!);
-
 		await _userManager.Users
 			.Where(x => x.Id == userId)
 			.ExecuteUpdateAsync(setters =>

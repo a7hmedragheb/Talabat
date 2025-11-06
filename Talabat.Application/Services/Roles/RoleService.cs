@@ -1,6 +1,4 @@
-﻿
-
-namespace Talabat.Application.Services;
+﻿namespace Talabat.Application.Services;
 public class RoleService : IRoleService
 {
 	private readonly RoleManager<ApplicationRole> _roleManager;

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Talabat.Infrastructure.Persistence.Repositories;
 
 namespace Talabat.Infrastructure;
 public static class ConfigureServices
@@ -13,6 +14,9 @@ public static class ConfigureServices
 		});
 
 		services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
+
+		// Unit of Work
+		services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 		return services;
 	}

@@ -1,24 +1,21 @@
 ﻿namespace Talabat.Application.Services;
+
 public class CartItemService : ICartItemService
 {
-	private readonly IApplicationDbContext _context;
-	public CartItemService(IApplicationDbContext context)
+	private readonly IUnitOfWork _unitOfWork;
+	public CartItemService(IUnitOfWork unitOfWork)
 	{
-		_context = context;
+		_unitOfWork = unitOfWork;
 	}
 
 	public async Task<Result<IEnumerable<CartItemResponse>>> GetAllItemsAsync(string userId, CancellationToken cancellationToken)
 	{
-		var cart = await _context.Carts
-			.Include(c => c.Items)
-			.ThenInclude(i => i.Product)
-			.AsNoTracking()
-			.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+		var Items = await _unitOfWork.CartItems.GetUserItemsAsync(userId, cancellationToken);
 
-		if (cart is null)
+		if (Items is null)
 			return Result.Failure<IEnumerable<CartItemResponse>>(CartErrors.CartNotFound);
 
-		var items = cart.Items.Select(i => new CartItemResponse(
+		var response = Items.Select(i => new CartItemResponse(
 			i.Id,
 			i.ProductId,
 			i.Product.Name,
@@ -27,15 +24,12 @@ public class CartItemService : ICartItemService
 			i.Quantity * i.UnitPrice
 		));
 
-		return Result.Success(items);
+		return Result.Success(response);
 	}
 
 	public async Task<Result<CartItemResponse>> GetItemByIdAsync(string userId, int itemId, CancellationToken cancellationToken)
 	{
-		var item = await _context.CartItems
-			.Include(i => i.Product)
-			.Include(i => i.Cart)
-			.FirstOrDefaultAsync(i => i.Id == itemId && i.Cart.UserId == userId, cancellationToken);
+		var item = await _unitOfWork.CartItems.GetUserItemAsync(userId, itemId, cancellationToken);
 
 		if (item is null)
 			return Result.Failure<CartItemResponse>(ItemErrors.ItemNotFound);
@@ -54,10 +48,8 @@ public class CartItemService : ICartItemService
 
 	public async Task<Result> UpdateQuantityAsync(string userId, int itemId, int quantity, CancellationToken cancellationToken)
 	{
-		var item = await _context.CartItems
-			.Include(i => i.Cart)
-			.Include(i => i.Product)
-			.FirstOrDefaultAsync(i => i.Id == itemId && i.Cart.UserId == userId, cancellationToken);
+		var item = await _unitOfWork.CartItems.GetUserItemAsync(userId, itemId, cancellationToken);
+
 
 		if (item is null)
 			return Result.Failure(ItemErrors.ItemNotFound);
@@ -80,7 +72,7 @@ public class CartItemService : ICartItemService
 
 		item.Product.IsActive = item.Product.Quantity > 0;
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();
 	}

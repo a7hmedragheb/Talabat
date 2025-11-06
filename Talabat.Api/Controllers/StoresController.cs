@@ -1,7 +1,4 @@
-﻿using Asp.Versioning;
-using Talabat.Application.Common.Models;
-
-namespace Talabat.Api.Controllers;
+﻿namespace Talabat.Api.Controllers;
 
 [ApiVersion(1, Deprecated = true)]
 [ApiVersion(2)]
