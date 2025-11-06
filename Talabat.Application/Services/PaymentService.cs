@@ -1,18 +1,22 @@
-﻿namespace Talabat.Application.Services;
+﻿using Talabat.Application.Common.Interfaces;
+
+namespace Talabat.Application.Services;
 
 public class PaymentService : IPaymentService
 {
-	private readonly IApplicationDbContext _context;
-	public PaymentService(IApplicationDbContext context)
+	private readonly IUnitOfWork _unitOfWork;
+	public PaymentService(IUnitOfWork unitOfWork)
 	{
-		_context = context;
+		_unitOfWork = unitOfWork;
 	}
 
 	public async Task<Result<PayOrderResponse>> PayOrderAsync(int orderId, PayOrderRequest request, CancellationToken cancellationToken)
 	{
-		var order = await _context.Orders
-		 .Include(o => o.Items)
-		 .SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+		//var order = await _context.Orders
+		// .Include(o => o.Items)
+		// .SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+
+		var order = await _unitOfWork.Orders.GetOrderWithItemsAsync(orderId, cancellationToken);
 
 		if (order is null)
 			return Result.Failure<PayOrderResponse>(PaymentErrors.OrderNotFound);
@@ -62,7 +66,7 @@ public class PaymentService : IPaymentService
 			PaidAt = DateTime.UtcNow
 		};
 
-		_context.Payments.Add(payment);
+		await _unitOfWork.Payments.AddAsync(payment, cancellationToken);
 
 		if (payment.IsSuccess)
 		{
@@ -71,7 +75,7 @@ public class PaymentService : IPaymentService
 			order.Status = OrderStatus.Confirmed;
 		}
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		var response = new PayOrderResponse(
 			order.Id,

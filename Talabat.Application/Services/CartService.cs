@@ -1,19 +1,21 @@
 ﻿namespace Talabat.Application.Services;
 public class CartService : ICartService
 {
-	private readonly IApplicationDbContext _context;
-	public CartService(IApplicationDbContext context)
+	private readonly IUnitOfWork _unitOfWork;
+	public CartService(IUnitOfWork unitOfWork)
 	{
-		_context = context;
+		_unitOfWork = unitOfWork;
 	}
 
 	public async Task<Result<CartResponse>> GetUserCartAsync(string userId, CancellationToken cancellationToken)
 	{
-		var cart = await _context.Carts
-			.Include(c => c.Items)
-			.ThenInclude(i => i.Product)
-			.AsNoTracking()
-			.SingleOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: true, cancellationToken);
+
+		//var cart = await _context.Carts
+		//	.Include(c => c.Items)
+		//	.ThenInclude(i => i.Product)
+		//	.AsNoTracking()
+		//	.SingleOrDefaultAsync(c => c.UserId == userId, cancellationToken);
 
 		if (cart is null)
 			return Result.Failure<CartResponse>(CartErrors.CartNotFound);
@@ -37,8 +39,10 @@ public class CartService : ICartService
 
 	public async Task<Result<CartResponse>> AddToCartAsync(string userId, AddToCartRequest request, CancellationToken cancellationToken)
 	{
-		var product = await _context.Products
-			.FirstOrDefaultAsync(p => p.Id == request.ProductId && p.IsActive, cancellationToken);
+		//var product = await _context.Products //TODO
+		//	.FirstOrDefaultAsync(p => p.Id == request.ProductId && p.IsActive, cancellationToken);
+
+		var product = await _unitOfWork.Products.GetActiveProductByIdAsync(request.ProductId, cancellationToken);
 
 		if (product is null)
 			return Result.Failure<CartResponse>(ProductErrors.ProductNotFound);
@@ -48,14 +52,16 @@ public class CartService : ICartService
 			return Result.Failure<CartResponse>(ItemErrors.NotEnoughStock);
 
 
-		var cart = await _context.Carts
-			.Include(c => c.Items)
-			.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+		//var cart = await _context.Carts
+		//	.Include(c => c.Items)
+		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
+
 
 		if (cart is null)
 		{
 			cart = new Cart { UserId = userId };
-			_context.Carts.Add(cart);
+			await _unitOfWork.Carts.AddAsync(cart);
 		}
 
 		var existingItem = cart.Items.FirstOrDefault(i => i.ProductId == request.ProductId);
@@ -83,17 +89,19 @@ public class CartService : ICartService
 		if (product.Quantity == 0)
 			product.IsActive = false;
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return await GetUserCartAsync(userId, cancellationToken);
 	}
 
 	public async Task<Result> RemoveItemAsync(string userId, int itemId, CancellationToken cancellationToken)
 	{
-		var cart = await _context.Carts
-			.Include(c => c.Items)
-			.ThenInclude(i => i.Product)
-			.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+		//var cart = await _context.Carts
+		//	.Include(c => c.Items)
+		//	.ThenInclude(i => i.Product)
+		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+
+		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
 
 		if (cart is null)
 			return Result.Failure(CartErrors.CartNotFound);
@@ -110,19 +118,21 @@ public class CartService : ICartService
 		if (item.Product.Quantity > 0)
 			item.Product.IsActive = true;
 
-		_context.CartItems.Remove(item);
+		_unitOfWork.CartItems.Remove(item);
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();
 	}
 
 	public async Task<Result> ClearCartAsync(string userId, CancellationToken cancellationToken)
 	{
-		var cart = await _context.Carts
-			.Include(c => c.Items)
-			.ThenInclude(i => i.Product)
-			.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+		//var cart = await _context.Carts
+		//	.Include(c => c.Items)
+		//	.ThenInclude(i => i.Product)
+		//	.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+
+		var cart = await _unitOfWork.Carts.GetUserCartAsync(userId, includeItems: true, withNoTracking: false, cancellationToken);
 
 		if (cart is null)
 			return Result.Failure(CartErrors.CartNotFound);
@@ -136,8 +146,8 @@ public class CartService : ICartService
 				item.Product.IsActive = true;
 		}
 
-		_context.CartItems.RemoveRange(cart.Items);
-		await _context.SaveChangesAsync(cancellationToken);
+		_unitOfWork.CartItems.RemoveRange(cart.Items);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return Result.Success();
 	}
