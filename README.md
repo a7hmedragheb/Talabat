@@ -190,7 +190,7 @@ https://localhost:5001/swagger/index.html
 ## 🧠 API Documentation & Testing
 
 📘 **Swagger UI:**  
-[https://car--rental.runasp.net/swagger/index.html](https://talabat-app.runasp.net/swagger/index.html)
+[https://talabat-app.runasp.net/swagger/index.html](https://talabat-app.runasp.net/swagger/index.html)
 
 🧪 **Postman Collection:**  
 [📥 Download Postman JSON](https://github.com/Ahmed-Ragheb2003/Talabat/blob/master/Talabat.postman_collection.json)
