@@ -16,7 +16,7 @@ public class UnitOfWork : IUnitOfWork
 	public ICartRepository Carts => new CartRepository(_context);
 	public ICartItemRepository CartItems => new CartItemRepository(_context);
 	public IOrderRepository Orders => new OrderRepository(_context);
-	public IGenericRepository<Payment> Payments => new GenericRepository<Payment>(_context);
+	public IPaymentRepository Payments => new PaymentRepository(_context);
 
 	public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
 		=> await _context.SaveChangesAsync(cancellationToken);

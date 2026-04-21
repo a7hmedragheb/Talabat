@@ -7,6 +7,7 @@ public interface IUnitOfWork
 	ICartRepository Carts { get; }
 	ICartItemRepository CartItems { get; }
 	IOrderRepository Orders { get; }
-	IGenericRepository<Payment> Payments { get; }
+	IPaymentRepository Payments { get; }
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
+
